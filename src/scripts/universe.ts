@@ -75,7 +75,7 @@ function start(root: HTMLElement, mode: Mode) {
     if (i === shown) return;
     shown = i;
     const r = refs[i];
-    readout.innerHTML = '';
+    readout.replaceChildren();
     for (const [cls, text] of [['rev', r.rev], ['ref', r.ref], ['yr', r.year]]) {
       const s = document.createElement('span');
       s.className = cls;

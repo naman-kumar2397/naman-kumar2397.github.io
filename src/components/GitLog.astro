@@ -5,7 +5,7 @@ import type { GraphData } from './graph';
 
 const layout = computeLayout(branches, commits);
 const B = branches as Record<string, Branch>;
-const rows = [...layout.rows].reverse(); // newest first, like git log
+const rows = layout.rows.toReversed(); // newest first, like git log
 const branchCount = Object.keys(branches).length - 1;
 
 // Company a row belongs to, for filtering: role branches, and projects via their parent.

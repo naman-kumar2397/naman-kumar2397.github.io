@@ -13,7 +13,7 @@ const sections = [
   ['lessons', 'Lessons learned'],
 ] as const;
 // Flagships (with their own page) first.
-const ordered = [...caseStudies].sort((a, b) => Number(!!b.feature) - Number(!!a.feature));
+const ordered = caseStudies.toSorted((a, b) => Number(!!b.feature) - Number(!!a.feature));
 // Same-named view-transition groups on the home page and project page, tuned for the title morph.
 const vtCss = caseStudies
   .filter((c) => c.feature)

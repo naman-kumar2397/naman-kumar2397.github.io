@@ -218,7 +218,7 @@ export const branches = {
     org: 'Latitude Financial Services (client, via Viable Solutions and Synechron)',
     period: 'Sep 2026 · live since Nov 2026',
     highlights: [
-      'AI gateway over Amazon Bedrock serving Claude and OpenAI models to GitHub Copilot, Claude Code, Xcode and Android Studio',
+      'AI gateway over Amazon Bedrock serving Anthropic and OpenAI models to GitHub Copilot, Claude Code, Xcode and Android Studio',
       'The only Bedrock caller in its account: server-side guardrail and model allow-list on every request',
       'Buffered and streaming paths through API Gateway and Lambda, with calls to Bedrock over private VPC endpoints',
       'Per-developer keys for cost attribution, with weekly budgets and usage dashboards',

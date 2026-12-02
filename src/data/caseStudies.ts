@@ -276,7 +276,7 @@ export const caseStudies: CaseStudy[] = [
           points: [
             'Translated the OpenAI chat-completions API into Bedrock Converse and back, including tool calling, image input and 1M-token context.',
             'Added response streaming through API Gateway and Lambda Web Adapter for long agentic sessions.',
-            'Enabled newer Claude and OpenAI models, with reasoning effort set per model.',
+            'Enabled newer Anthropic and OpenAI models, with reasoning effort set per model.',
           ],
         },
         {
@@ -305,11 +305,11 @@ export const caseStudies: CaseStudy[] = [
     title: 'A governed AI gateway on Amazon Bedrock',
     context: 'Latitude Financial Services (client, via Viable Solutions and Synechron)',
     status: 'Shipped',
-    headline: 'Live in production: 100k+ requests from 30+ developers in its first month, through one governed endpoint for Claude and OpenAI models',
+    headline: 'Live in production: 100k+ requests from 30+ developers in its first month, through one governed endpoint for Anthropic and OpenAI models',
     overview:
       'Developers wanted frontier models in the tools they already use. At a regulated financial services company that only works if security controls hold whether or not the caller cooperates. I built an AI gateway over Amazon Bedrock that is the only Bedrock caller in its account, so every request passes the same guardrail, model allow-list and network path, whichever tool sent it.',
     problem:
-      'Developers wanted Claude and OpenAI models in their editors and coding agents, but the controls an AI security assessment demands (guardrails, approved models only, private networking, auditable logs, cost attribution) cannot be left to each client to apply.',
+      'Developers wanted Anthropic and OpenAI models in their editors and coding agents, but the controls an AI security assessment demands (guardrails, approved models only, private networking, auditable logs, cost attribution) cannot be left to each client to apply.',
     decisions: [
       'An OpenAI-compatible API, so GitHub Copilot, Xcode and Android Studio can call it without client changes, plus a Bedrock-format route for Claude Code.',
       'The gateway is the only Bedrock caller in the account, so controls apply without caller cooperation.',
@@ -328,7 +328,7 @@ export const caseStudies: CaseStudy[] = [
       'The guardrail blocked 440+ unsafe requests and masked sensitive data in 1,380+ responses.*',
       'Zero stream deadline overruns across long agentic requests.*',
       'Live in production since November 2026, with streaming enabled.',
-      'Claude and OpenAI models available in GitHub Copilot, Claude Code, Xcode and Android Studio through one governed gateway.',
+      'Anthropic and OpenAI models available in GitHub Copilot, Claude Code, Xcode and Android Studio through one governed gateway.',
       'Usage attributed per developer, with budgets and dashboards.',
     ],
     stack: ['Amazon Bedrock', 'Bedrock Guardrails', 'API Gateway', 'AWS Lambda (Python)', 'Terraform', 'AWS KMS', 'Datadog', 'Buildkite', 'GitHub Copilot'],

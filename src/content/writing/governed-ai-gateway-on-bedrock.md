@@ -1,6 +1,6 @@
 ---
 title: "Building a governed AI gateway on Amazon Bedrock: what the docs didn't tell me"
-description: "Lessons from putting GitHub Copilot and other coding tools on Claude and OpenAI models through one governed gateway on Amazon Bedrock."
+description: "Lessons from putting GitHub Copilot and other coding tools on Anthropic and OpenAI models through one governed gateway on Amazon Bedrock."
 date: 2026-12-02
 tags: [amazon-bedrock, github-copilot, ai-gateway, aws-lambda, guardrails]
 related: claude-bedrock-proxy

@@ -20,7 +20,10 @@ export async function getStaticPaths() {
 interface Props { entry: PostEntry; newer: WritingPost | null; older: WritingPost | null }
 const { entry, newer, older } = Astro.props;
 const p = toPost(entry);
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
+// Contents list from the post's own section headings, so readers can jump straight to one.
+// Only for posts long enough to need it.
+const toc = headings.filter((h) => h.depth === 2);
 const related = p.related ? caseStudies.find((c) => c.id === p.related) : undefined;
 const minutes = readingMinutes(p.body);
 const site = Astro.site!.toString();
@@ -75,6 +78,13 @@ const jsonLd = [
         {p.tags.length > 0 && <ul class="topics" aria-label="Tags">{p.tags.map((t) => <li class="topic">{t}</li>)}</ul>}
       </header>
 
+      {toc.length >= 3 && (
+        <nav class="toc" aria-labelledby="toc-h">
+          <h2 id="toc-h" class="mono">Contents</h2>
+          <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+        </nav>
+      )}
+
       <div class="prose">
         <Content />
       </div>
@@ -119,6 +129,12 @@ const jsonLd = [
   h1 { font-size: clamp(28px, 6vw, 40px); line-height: 1.15; letter-spacing: -0.02em; margin: 10px 0 0; font-weight: 650; }
   .lede { font-size: clamp(17px, 4vw, 19px); color: var(--muted); margin: 10px 0 0; }
   .head .topics { margin-top: 14px; }
+
+  .toc { max-width: 70ch; margin-top: 24px; padding: 14px 18px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; }
+  .toc h2 { margin: 0 0 8px; font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+  .toc ol { margin: 0; padding-left: 1.4em; font-size: 15px; line-height: 1.5; }
+  .toc li { margin: 2px 0; }
+  .toc a { display: inline-block; padding: 4px 0; }
 
   /* Long-form typography for the rendered Markdown (not scoped: Astro renders it). */
   /* ~70 characters a line at the body size. */

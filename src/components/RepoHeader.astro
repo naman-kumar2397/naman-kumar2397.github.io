@@ -122,12 +122,20 @@ const isCurrent = (label: string, i: number) => (onHome ? i === 0 : label === cu
     bar.classList.add('has-indicator');
     ind.classList.add('ready');
   };
+  // Bring a tab into view in the horizontally scrolling bar (phones), stopping on a tab boundary so
+  // the tab at the left edge is never left half-visible and too small to tap. Horizontal only.
+  const reveal = (b: HTMLElement, t: HTMLElement) => {
+    if (t.offsetLeft < b.scrollLeft) { b.scrollLeft = t.offsetLeft; return; }
+    const need = t.offsetLeft + t.offsetWidth - b.clientWidth;
+    if (need <= b.scrollLeft) return;
+    const first = [...b.querySelectorAll<HTMLElement>('.tab')].find((x) => x.offsetLeft >= need);
+    b.scrollLeft = first ? first.offsetLeft : need;
+  };
   // Initial placement without animation; enable transitions from the next frame on.
   place(false);
-  // On a sub-page whose tab sits past the edge of the scrolling bar on phones (Writing), bring it
-  // into view. Horizontal only: the page itself never scrolls.
+  // On a sub-page whose tab sits past the edge of the bar on phones (Writing), bring it into view.
   const cur = bar?.querySelector<HTMLElement>('.tab[aria-current="page"]');
-  if (bar && cur && cur.offsetLeft + cur.offsetWidth > bar.clientWidth) bar.scrollLeft = cur.offsetLeft - 16;
+  if (bar && cur) reveal(bar, cur);
   // Re-measure on bar resize (and after fonts change widths) without animating.
   if (bar && 'ResizeObserver' in window) new ResizeObserver(() => place(false)).observe(bar);
   if (document.fonts?.ready) document.fonts.ready.then(() => place(false));
@@ -147,9 +155,7 @@ const isCurrent = (label: string, i: number) => (onHome ? i === 0 : label === cu
       if (on) {
         t.setAttribute('aria-current', 'true');
         // Keep the active tab visible in the horizontally scrolling bar (no vertical scroll).
-        const b = t.parentElement!;
-        if (t.offsetLeft < b.scrollLeft || t.offsetLeft + t.offsetWidth > b.scrollLeft + b.clientWidth)
-          b.scrollLeft = t.offsetLeft - 16;
+        reveal(t.parentElement!, t);
       } else t.removeAttribute('aria-current');
     });
     place(true);

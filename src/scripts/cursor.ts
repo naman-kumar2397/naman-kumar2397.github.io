@@ -15,6 +15,9 @@ const MAX_W = 320; // controls larger than this keep the dot instead of morphing
 const MAX_H = 72;
 const DOT = 18;
 const MAG = 3; // px the control moves toward the pointer at its edge
+// Snap only when the pointer is on the control (or this close to it). A link stretched over a
+// whole card reports the card's area as the link, but the dot must not jump to a button far away.
+const NEAR = 8;
 
 type Mode = 'dot' | 'snap' | 'beam' | 'native';
 
@@ -47,7 +50,8 @@ export function initCursor() {
     if (!t || t.closest(NATIVE)) mode = 'native';
     else if (ctl) {
       const r = ctl.getBoundingClientRect();
-      if (r.width <= MAX_W && r.height <= MAX_H) {
+      const near = px >= r.left - NEAR && px <= r.right + NEAR && py >= r.top - NEAR && py <= r.bottom + NEAR;
+      if (r.width <= MAX_W && r.height <= MAX_H && near) {
         if (snap !== ctl) {
           release();
           snap = ctl;

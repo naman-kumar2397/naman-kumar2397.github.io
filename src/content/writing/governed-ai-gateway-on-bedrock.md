@@ -4,7 +4,7 @@ description: "Eight lessons from building a governed AI gateway on Amazon Bedroc
 date: 2026-12-02
 tags: [amazon-bedrock, github-copilot, ai-gateway, aws-lambda, guardrails]
 related: claude-bedrock-proxy
-draft: true
+draft: false
 ---
 
 Developers wanted frontier models in the tools they already use: GitHub Copilot, Claude Code, Xcode and Android Studio. I work with a regulated financial services company, where that is only acceptable if the security controls hold whether or not the calling tool cooperates. So instead of configuring each tool, I built a gateway: an OpenAI-compatible API in front of Amazon Bedrock that is the only thing in its AWS account allowed to call a model. Every request passes the same authentication, model allow-list, guardrail and budget check, whichever tool sent it.

@@ -66,7 +66,7 @@ const years = metric('years');
 export const heroFacts: string[] = [
   `${years.value} ${years.label.split(' ')[0]}`,
   `leads ${must(latitude.scope[0], '10 engineers')}`,
-  must(latitude.scope[1], '80+ AWS accounts'),
+  must(latitude.scope[1], '150+ AWS accounts'),
   `${users.value} users at a ${must(netflix.context, 'Netflix')} launch`,
   must(capabilities.find((c) => c.group.startsWith('AI'))!.evidence, 'AI SRE live on Bedrock'),
 ];

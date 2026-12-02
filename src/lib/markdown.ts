@@ -43,7 +43,7 @@ ${section('Contact', contact)}`);
 
 export function resumeMd(): string {
   const roles = experience
-    .map((r) => `### ${r.title}, ${orgLine(r)}\n\n${r.period}${r.terms ? ` · ${r.terms}` : ''}\n\n${list(r.points.map((p) => (p.label ? `**${p.label}**: ${p.text}` : p.text)))}`)
+    .map((r) => `### ${r.title}, ${orgLine(r)}\n\n${r.period}${r.terms ? ` · ${r.terms}` : ''}\n\n${list(r.points.map((p) => (p.label ? `**${p.href ? `[${p.label}](${abs(p.href)})` : p.label}**: ${p.text}` : p.text)))}`)
     .join('\n\n');
   return tidy(`# ${profile.name}
 

@@ -9,7 +9,7 @@ const colour = (id: string) => `var(--c-${(branches as Record<string, Branch>)[i
   <div class="section-head" data-reveal="mask">
     <p class="kicker">git log --first-parent main</p>
     <h2 id="exp-title"><span class="mw"><span class="mwi">Experience</span></span></h2>
-    <p>From cloud automation to leading an SRE team across 80+ AWS accounts. Consulting engagements show the employer, the consulting partner and the client separately.</p>
+    <p>From cloud automation to leading an SRE team across 150+ AWS accounts. Consulting engagements show the employer, the consulting partner and the client separately.</p>
   </div>
 
   <div class="overview" data-reveal="card">
@@ -55,12 +55,12 @@ const colour = (id: string) => `var(--c-${(branches as Record<string, Branch>)[i
             </dl>
             <ul class="scope stack" aria-label="Scope">{r.scope.map((s) => <li class="chip">{s}</li>)}</ul>
             <ul class="points">
-              {top.map((p) => <li>{p.label && <b>{p.label}. </b>}{p.text}</li>)}
+              {top.map((p) => <li>{p.label && <b>{p.href ? <a href={p.href}>{p.label}</a> : p.label}. </b>}{p.text}</li>)}
             </ul>
             {more.length > 0 && (
               <details class="more">
                 <summary>More detail <span class="muted">({more.length})</span> <span class="chev" aria-hidden="true"><span class="ci ci-closed">›</span><span class="ci ci-open">›</span></span></summary>
-                <ul class="points">{more.map((p) => <li>{p.label && <b>{p.label}. </b>}{p.text}</li>)}</ul>
+                <ul class="points">{more.map((p) => <li>{p.label && <b>{p.href ? <a href={p.href}>{p.label}</a> : p.label}. </b>}{p.text}</li>)}</ul>
               </details>
             )}
             <p class="tools"><span class="sr-only">Key platforms: </span>{r.stack.join(' · ')}</p>

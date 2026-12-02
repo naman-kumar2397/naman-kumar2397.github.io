@@ -49,6 +49,8 @@ export interface CaseStudy {
   /** Present on the flagship studies that get their own page. */
   feature?: Feature;
   title: string;
+  /** Shorter title for <title> and meta description when `title` is too long for search results. */
+  seoTitle?: string;
   context: string;
   status: 'Shipped' | 'In progress';
   /** One-line headline outcome for the card. */
@@ -324,32 +326,108 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     id: 'claude-bedrock-proxy',
-    title: 'Claude for developers via a Bedrock proxy',
-    context: 'Latitude Financial Services (client, via Viable Solutions and Synechron)',
-    status: 'In progress',
-    headline: 'GitHub Copilot on Claude, with guardrails and per-developer cost attribution',
-    overview:
-      'An OpenAI-compatible Lambda proxy over AWS Bedrock so GitHub Copilot (bring your own key) can use Claude models inside the enterprise.',
-    problem:
-      'Developers want Claude in the tools they already use, and the organisation needs that usage governed and attributable.',
-    architecture: {
-      caption: 'Request path, simplified.',
-      steps: [
-        { label: 'GitHub Copilot (BYOK)', detail: 'Developer IDE' },
-        { label: 'OpenAI-compatible Lambda proxy', detail: 'Per-developer key' },
-        { label: 'Server-side guardrail', detail: 'Mandatory on every request' },
-        { label: 'AWS Bedrock', detail: 'Claude models' },
+    feature: {
+      role: 'Designed and built it, from security assessment to production',
+      facts: [
+        { label: 'Where', value: 'Latitude Financial Services (client), as Lead SRE at Viable Solutions via Synechron' },
+        { label: 'Status', value: 'Live in production since November 2026' },
+        { label: 'Platform', value: 'Amazon Bedrock, API Gateway and AWS Lambda, defined in Terraform' },
       ],
+      diagram: {
+        caption: 'Production architecture, simplified. Client systems, data and access controls are deliberately not shown.',
+        columns: [
+          {
+            title: 'Entry points',
+            nodes: [
+              { label: 'GitHub Copilot BYOK', detail: 'Organisation-wide custom models' },
+              { label: 'Personal API keys', detail: 'Per-developer access for other tools' },
+            ],
+          },
+          { title: 'Gateway', nodes: [{ label: 'API Gateway and Lambda', detail: 'In-VPC, buffered and streaming paths' }] },
+          {
+            title: 'Enforce',
+            nodes: [
+              { label: 'Authentication', detail: 'Constant-time token check' },
+              { label: 'Policy', detail: 'Model allow-list and a mandatory server-side guardrail' },
+              { label: 'Budget', detail: 'Per-user weekly allowance' },
+            ],
+          },
+          {
+            title: 'Model and observe',
+            nodes: [
+              { label: 'Amazon Bedrock', detail: 'Converse and ConverseStream through private VPC endpoints' },
+              { label: 'Logging and dashboards', detail: 'Encrypted invocation logs with PII masking, usage dashboards' },
+            ],
+          },
+        ],
+      },
+      evolution: [
+        {
+          phase: 'Control baseline',
+          when: 'September 2026',
+          points: [
+            'Turned an internal AI security assessment into a Terraform control baseline: customer-managed KMS key, invocation logging with PII masking, a guardrail, private VPC endpoints and security alarms.',
+          ],
+        },
+        {
+          phase: 'Proxy and streaming',
+          when: 'October 2026',
+          points: [
+            'Translated the OpenAI chat-completions API into Bedrock Converse and back, including tool calling, image input and 1M-token context.',
+            'Added response streaming through API Gateway and Lambda Web Adapter for long agentic sessions.',
+            'Enabled newer Claude and OpenAI models, with reasoning effort set per model.',
+          ],
+        },
+        {
+          phase: 'Production',
+          when: 'November 2026',
+          points: [
+            'Per-developer API keys for cost attribution, weekly budgets and usage reporting.',
+            'Reused the baseline for a separate document-OCR workload that calls Bedrock directly under the same guardrail.',
+          ],
+        },
+      ],
+      contributions: [
+        'Designed the control baseline from the security assessment and built it as reusable Terraform modules.',
+        'Built the OpenAI-to-Bedrock translation layer in Python, buffered and streaming.',
+        'Built per-developer keys, budgets, usage reporting and dashboards.',
+        'Took it from sandbox to non-production to production.',
+      ],
+      tradeoffs: [
+        'Measured ceilings over guessed ones: output limits come from measured generation rates on large, realistic prompts. A ceiling turned out to be a cliff, not a slope: too low a cap returned no answer at all, not a shorter one.',
+        'Streaming over a simpler buffered path: more moving parts, but long agentic responses finish instead of hitting gateway timeouts.',
+        'Declared gaps over silent ones: known limitations, such as the guardrail not assessing tool content, are documented as accepted risks rather than hidden.',
+      ],
+      confidentiality: 'The production code is internal to the client. This page describes public AWS services and design principles only; no client data, systems or usage are shown.',
     },
+    seoTitle: 'Governed AI gateway on Amazon Bedrock',
+    title: 'Claude and OpenAI models in GitHub Copilot, governed on Amazon Bedrock',
+    context: 'Latitude Financial Services (client, via Viable Solutions and Synechron)',
+    status: 'Shipped',
+    headline: 'Live in production: an OpenAI-compatible proxy with controls enforced server-side',
+    overview:
+      'Developers wanted frontier models in GitHub Copilot. At a regulated financial services company that only works if security controls hold whether or not the caller cooperates. I built an OpenAI-compatible proxy over Amazon Bedrock that is the only Bedrock caller in its account, so every request passes the same guardrail, model allow-list and network path.',
+    problem:
+      'Developers wanted Claude and OpenAI models in their editor, but the controls an AI security assessment demands (guardrails, approved models only, private networking, auditable logs, cost attribution) cannot be left to each client to apply.',
     decisions: [
       'OpenAI-compatible API, so Copilot BYOK can call it without client changes.',
-      'Guardrail enforced server-side and mandatory, rather than left to each client.',
-      'Per-developer keys, so cost can be attributed to individuals.',
+      'The proxy is the only Bedrock caller in the account, so controls apply without caller cooperation.',
+      'GitHub holds only an opaque bearer token; AWS request signing stays inside the account.',
+      'Translate to Bedrock’s native Converse API rather than use Bedrock’s own OpenAI-compatible endpoint, which the security assessment did not permit.',
     ],
-    reliability: ['Mandatory server-side guardrail.', 'Per-developer keys for access and cost attribution.'],
-    // TODO: outcomes once rolled out.
-    stack: ['AWS Bedrock', 'AWS Lambda', 'Claude', 'GitHub Copilot', 'Guardrails'],
+    reliability: [
+      'Mandatory server-side guardrail and model allow-list on every request.',
+      'Private networking through VPC endpoints; inference stays inside the company AWS account.',
+      'Encrypted invocation logs with PII masking; per-developer attribution and weekly budgets.',
+      'Infrastructure as code with automated tests in CI.',
+    ],
+    outcomes: [
+      'Live in production since November 2026, with streaming enabled.',
+      'Claude and OpenAI models available in GitHub Copilot through one governed endpoint.',
+      'Usage attributed per developer, with budgets and dashboards.',
+    ],
+    stack: ['Amazon Bedrock', 'Bedrock Guardrails', 'API Gateway', 'AWS Lambda (Python)', 'Terraform', 'AWS KMS', 'Datadog', 'Buildkite', 'GitHub Copilot'],
     branch: 'bedrock',
-    orb: { state: 'composing', colour: 'orange' },
+    orb: { state: 'connecting', colour: 'orange' },
   },
 ];

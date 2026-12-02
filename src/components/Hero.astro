@@ -4,8 +4,14 @@ import PortraitFx from './PortraitFx.astro';
 import photo from '../assets/profile.jpg';
 import { profile } from '../data/profile';
 import { branches } from '../data/journey';
+import { caseStudies } from '../data/caseStudies';
+
+// Featured link under the CTAs: the newest flagship case study, titled from its data.
+const featuredId = 'claude-bedrock-proxy';
+const featured = caseStudies.find((c) => c.id === featuredId);
+if (!featured?.feature) throw new Error(`Hero: case study "${featuredId}" is missing or has no project page`);
 ---
-<section id="top" class="hero" aria-labelledby="hero-name" data-inview data-pointer>
+<section id="top" class="hero" aria-labelledby="hero-name" data-track-from="hero" data-inview data-pointer>
   <div class="ambient" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="glow"></span></div>
   <div class="container hero-in">
     <div class="copy">
@@ -22,6 +28,14 @@ import { branches } from '../data/journey';
         <a class="btn btn-lg" href="#projects">Explore recent projects</a>
         <a class="btn btn-lg" href="#contact">Contact me</a>
       </div>
+      <p class="feat">
+        <a class="feat-link" href={`/projects/${featured.id}/`} data-track-from="hero">
+          <span class="feat-tag">New case study<span class="sr-only">:</span></span>
+          <span class="feat-sep" aria-hidden="true">·</span>
+          <span class="feat-title">{featured.title}</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </p>
     </div>
     <div class="photo-wrap" data-parallax="0.06">
     <Picture
@@ -76,6 +90,25 @@ import { branches } from '../data/journey';
   .lead { font-size: clamp(20px, 5vw, 26px); line-height: 1.3; letter-spacing: -0.01em; font-weight: 500; margin: 20px 0 0; max-width: 36ch; text-wrap: balance; }
   .pitch { font-size: 16px; color: var(--muted); margin: 12px 0 0; max-width: 62ch; }
   .ctas { display: grid; gap: 8px; margin-top: 24px; }
+  /* Featured case study: a quiet pill under the CTAs; wraps onto two lines on narrow phones. */
+  .feat { margin: 14px 0 0; }
+  .feat-link {
+    display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; max-width: 100%;
+    min-height: 36px; padding: 6px 14px; box-sizing: border-box;
+    font-size: 13px; line-height: 20px; color: var(--text);
+    background: color-mix(in srgb, var(--panel) 80%, transparent);
+    border: 1px solid var(--border); border-radius: 18px;
+    transition: border-color var(--dur-fast) var(--ease-standard), background-color var(--dur-fast) var(--ease-standard);
+  }
+  .feat-link:hover { text-decoration: none; border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); background: var(--panel); }
+  .feat-link:focus-visible { outline-offset: 2px; border-radius: 18px; }
+  .feat-tag { font: 500 12px/20px var(--mono); color: var(--accent); white-space: nowrap; }
+  .feat-sep { color: var(--muted); }
+  .feat-title { font-weight: 500; min-width: 0; overflow-wrap: anywhere; }
+  .feat-link .arrow { color: var(--accent); display: inline-block; transition: transform var(--dur-fast) var(--ease-out); }
+  .feat-link:hover .arrow, .feat-link:focus-visible .arrow { transform: translateX(3px); }
+  .feat-link:hover .feat-title { text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 60%, transparent); text-underline-offset: 3px; }
+  @media (max-width: 559px) { .feat-sep { display: none; } .feat-tag { flex-basis: 100%; } }
   .photo-wrap { grid-row: 1; line-height: 0; translate: 0 var(--parallax, 0px); position: relative; }
   .portrait-fx { display: none; }
   :global(.photo) {
@@ -142,6 +175,7 @@ import { branches } from '../data/journey';
   :global(html.motion) .lead { animation: hero-up var(--dur-reveal) var(--ease-out) 340ms both; }
   :global(html.motion) .pitch { animation: hero-up var(--dur-reveal) var(--ease-out) 420ms both; }
   :global(html.motion) .ctas { animation: hero-up var(--dur-reveal) var(--ease-out) 500ms both; }
+  :global(html.motion) .feat { animation: hero-up var(--dur-reveal) var(--ease-out) 560ms both; }
   :global(html.motion) :global(.photo) { animation: hero-photo var(--dur-hero) var(--ease-out) 300ms both; }
   /* Repeat view in this tab (html.hero-seen, set before first paint): the content is already
      familiar, so it is shown at once and the ambient blobs stay still. First view is unchanged. */
@@ -153,6 +187,7 @@ import { branches } from '../data/journey';
   :global(html.motion.hero-seen) .lead,
   :global(html.motion.hero-seen) .pitch,
   :global(html.motion.hero-seen) .ctas,
+  :global(html.motion.hero-seen) .feat,
   :global(html.motion.hero-seen .photo) { animation: none; }
 
   @keyframes hero-up {

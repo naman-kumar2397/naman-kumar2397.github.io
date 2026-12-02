@@ -29,7 +29,7 @@ const branchName = (id: string) => (branches as Record<string, Branch>)[id]?.nam
     <p>Four flagship projects with full write-ups, plus a side project. Client-specific details are intentionally left out.</p>
   </div>
   <ul class="cases" data-reveal-group>
-    {ordered.map((c) => (
+    {ordered.map((c, i) => (
       <li class={c.feature ? 'case featured' : 'case'}>
         <article aria-labelledby={`cs-${c.id}`} data-reveal={c.feature ? 'cinematic' : 'card'} data-pointer data-tilt={c.feature ? '2' : undefined}>
           <div class="c-top">
@@ -41,7 +41,7 @@ const branchName = (id: string) => (branches as Record<string, Branch>)[id]?.nam
           <p class="headline">{c.headline}</p>
           <p class="overview">{c.overview}</p>
           {c.feature ? (
-            <p class="read"><a class="btn btn-lg" href={`/projects/${c.id}/`}>Read the case study<span class="arrow" aria-hidden="true">→</span><span class="sr-only">: {c.title}</span></a></p>
+            <p class="read"><a class={i < 2 ? 'btn btn-lg btn-primary' : 'btn btn-lg'} href={`/projects/${c.id}/`} data-track-from="card">Read the case study<span class="arrow" aria-hidden="true">→</span><span class="sr-only">: {c.title}</span></a></p>
           ) : (
             <>
               {c.architecture && (
@@ -123,6 +123,18 @@ const branchName = (id: string) => (branches as Record<string, Branch>)[id]?.nam
   .read .btn { color: var(--accent); }
   .read .arrow { display: inline-block; transition: transform var(--dur-fast) var(--ease-out); }
   .read .btn:hover .arrow, .read .btn:focus-visible .arrow { transform: translateX(3px); }
+  .read .btn-primary { color: #fff; }
+  /* Whole featured card is clickable: the one real link stretches over the article (::after),
+     so screen readers and keyboards still meet a single link. The button must not become a
+     containing block, so its global hover lift and press scale are switched off here. */
+  .featured .read .btn, .featured .read .btn:hover, .featured .read .btn:active { translate: none; scale: none; }
+  .featured .read .btn::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: 8px; }
+  .featured .c-foot .stack, .featured .c-foot .to-log { position: relative; z-index: 2; }
+  .featured article:hover .read .arrow { transform: translateX(3px); }
+  .featured article:has(.read .btn:focus-visible) {
+    outline: 2px solid var(--focus); outline-offset: 2px;
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  }
   article {
     container: case / inline-size; position: relative; isolation: isolate;
     border: 1px solid var(--border); border-radius: 8px; padding: 16px; background: var(--bg); box-shadow: var(--shadow);

@@ -1,6 +1,6 @@
 ---
 /* Print-first resume. `npm run resume:pdf` renders this page to public/resume.pdf. */
-import { GOATCOUNTER } from '../lib/analytics';
+import { GOATCOUNTER, pixel } from '../lib/analytics';
 import { accolades, certification, education, experience, profile, projects, resumeSkills as skills } from '../data/profile';
 
 const resumeDescription = `Resume of ${profile.name}, Lead SRE in Melbourne: 7+ years of SRE on AWS, observability, infrastructure as code and incident automation.`;
@@ -53,6 +53,7 @@ const orgLine = (r: (typeof experience)[number]) => {
     <script is:inline async data-goatcounter={GOATCOUNTER} src="https://gc.zgo.at/count.js"></script>
   </head>
   <body>
+    <noscript><img src={pixel(Astro.url.pathname)} alt="" width="1" height="1" style="position:absolute;left:-9999px" /></noscript>
     <main>
       <header>
         <h1>{profile.name}</h1>
@@ -99,6 +100,10 @@ const orgLine = (r: (typeof experience)[number]) => {
         <div><h2>Certifications</h2><p>{certification}</p></div>
       </section>
     </main>
+    <script>
+      import { initTracking } from '../scripts/track';
+      initTracking();
+    </script>
   </body>
 </html>
 

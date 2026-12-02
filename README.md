@@ -47,6 +47,16 @@ npm run check:bundle  # after a build: every JS chunk under 140 KB gzipped, and 
 
 [GoatCounter](https://www.goatcounter.com): open-source and cookie-free, so no consent banner. Stats at https://namankumar.goatcounter.com. The code lives in `src/lib/analytics.ts`; `/og/` render pages are excluded and localhost is never counted.
 
+Page views come from count.js, or a 1x1 `<noscript>` pixel when JavaScript is off. `src/scripts/track.ts` adds custom events from one delegated listener, so components need no per-link hooks (an optional `data-track-from="..."` names where a link sits; otherwise the enclosing section id, `header`, `nav` or `footer` is used). Events are queued until count.js loads and dropped quietly if it never does. Still no cookies, stored identifiers or fingerprinting.
+
+- `resume-pdf/<from>`, `contact-email/<from>`, `contact-linkedin/<from>`: resume PDF, email and LinkedIn links
+- `case-study-open/<id>/<from>`: a link to `/projects/<id>/`
+- `outbound/<host>`: any other external link
+- `read-outcomes/<id>`, `read-end/<id>`: a case study's "Verified outcomes" and closing call to action came into view (once per page load)
+- `journey-view/<highlights|full>`, `journey-filter/<type|company>/<value|all>`: career log view and filter changes
+
+Campaigns: when sharing, tag the link with `?ref=` (GoatCounter also reads `utm_source`) so it shows as the referrer, e.g. `https://naman-kumar2397.github.io/?ref=linkedin` or `https://naman-kumar2397.github.io/resume/?ref=email`.
+
 ## AI and agentic search
 
 Every indexable page has a Markdown version (`/index.md`, `/resume.md`, `/projects/<id>.md`), linked from the page with `<link rel="alternate" type="text/markdown">`. `/llms.txt` maps the site ([llmstxt.org](https://llmstxt.org)) and `/llms-full.txt` holds everything in one file. All of it is generated from `src/data/` by `src/lib/markdown.ts`, so it never drifts from the HTML. `robots.txt` explicitly allows search, assistant and training crawlers.

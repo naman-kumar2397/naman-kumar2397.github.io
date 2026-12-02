@@ -73,6 +73,8 @@ const markdown = sitemapPaths().includes(Astro.url.pathname) ? new URL(mdPath(As
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
         document.documentElement.classList.add('motion');
         setTimeout(function () { if (!window.__motionReady) document.documentElement.classList.remove('motion'); }, 2500);
+        // Repeat view of the hero in this tab (flag written by Hero.astro): skip its entrance.
+        try { if (sessionStorage.getItem('hero-seen')) document.documentElement.classList.add('hero-seen'); } catch (e) {}
       }
     </script>
     {!Astro.url.pathname.startsWith('/og/') && <script is:inline async data-goatcounter={GOATCOUNTER} src="https://gc.zgo.at/count.js"></script>}
@@ -83,8 +85,10 @@ const markdown = sitemapPaths().includes(Astro.url.pathname) ? new URL(mdPath(As
     <script>
       import { initMotion } from '../scripts/motion';
       import { initCursor } from '../scripts/cursor';
+      import { whenIdle } from '../scripts/motion';
       initMotion();
-      initCursor();
+      // The custom pointer is not needed for first paint: start it once the main thread is idle.
+      whenIdle(initCursor);
     </script>
   </body>
 </html>

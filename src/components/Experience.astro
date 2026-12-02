@@ -6,9 +6,9 @@ import { branches, type Branch } from '../data/journey';
 const colour = (id: string) => `var(--c-${(branches as Record<string, Branch>)[id]?.colour ?? 'gray'})`;
 ---
 <section id="experience" class="container section" aria-labelledby="exp-title">
-  <div class="section-head" data-reveal="heading">
+  <div class="section-head" data-reveal="mask">
     <p class="kicker">git log --first-parent main</p>
-    <h2 id="exp-title">Experience</h2>
+    <h2 id="exp-title"><span class="mw"><span class="mwi">Experience</span></span></h2>
     <p>From cloud automation to leading an SRE team across 80+ AWS accounts. Consulting engagements show the employer, the consulting partner and the client separately.</p>
   </div>
 
@@ -59,7 +59,7 @@ const colour = (id: string) => `var(--c-${(branches as Record<string, Branch>)[i
             </ul>
             {more.length > 0 && (
               <details class="more">
-                <summary>More detail <span class="muted">({more.length})</span> <span class="chev" aria-hidden="true">›</span></summary>
+                <summary>More detail <span class="muted">({more.length})</span> <span class="chev" aria-hidden="true"><span class="ci ci-closed">›</span><span class="ci ci-open">›</span></span></summary>
                 <ul class="points">{more.map((p) => <li>{p.label && <b>{p.label}. </b>}{p.text}</li>)}</ul>
               </details>
             )}

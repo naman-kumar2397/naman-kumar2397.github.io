@@ -208,6 +208,15 @@ html.motion [data-reveal='scale'] { translate: none; scale: .96; }
 html.motion [data-reveal='card'] { --reveal-y: 18px; scale: .985; }
 html.motion [data-reveal='cinematic'] { --reveal-y: 28px; scale: .98; filter: blur(6px); transition-duration: 900ms; }
 html.motion [data-reveal].is-in { opacity: 1; translate: none; scale: none; filter: none; }
+/* Mask reveal for section heads, as in the hero name: each h2 word (.mw > .mwi) rises out of
+   an overflow mask; the kicker and intro around it only fade. The padding/margin pair keeps
+   descenders inside the mask without changing the line box. */
+html.motion [data-reveal='mask'] { opacity: 1; translate: none; }
+html.motion [data-reveal='mask'] > :not(h2) { opacity: 0; transition: opacity var(--dur-reveal) var(--ease-out) 120ms; }
+html.motion [data-reveal='mask'] .mw { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .12em; margin-bottom: -.12em; }
+html.motion [data-reveal='mask'] .mwi { display: inline-block; translate: 0 105%; transition: translate var(--dur-reveal) var(--ease-out) calc(var(--i, 0) * 60ms); }
+html.motion [data-reveal='mask'].is-in > * { opacity: 1; }
+html.motion [data-reveal='mask'].is-in .mwi { translate: none; }
 
 /* Smooth <details> open/close where supported (Chromium 131+); others snap. */
 :root { interpolate-size: allow-keywords; }
@@ -217,8 +226,16 @@ details::details-content {
   transition: block-size var(--dur-normal) var(--ease-standard), content-visibility var(--dur-normal) allow-discrete;
 }
 details[open]::details-content { block-size: auto; }
-.chev { display: inline-block; transition: rotate var(--dur-normal) var(--ease-standard); }
-details[open] > summary .chev { rotate: 90deg; }
+/* Disclosure chevron: the closed (›) and open (rotated ›) glyphs cross-fade through a blur
+   instead of rotating, so the state change reads as one icon becoming another. */
+.chev { display: inline-grid; place-items: center; }
+.chev .ci {
+  grid-area: 1 / 1;
+  transition: opacity var(--dur-normal) var(--ease-standard), filter var(--dur-normal) var(--ease-standard), scale var(--dur-normal) var(--ease-standard);
+}
+.chev .ci-open { rotate: 90deg; }
+details:not([open]) > summary .chev .ci-open,
+details[open] > summary .chev .ci-closed { opacity: 0; filter: blur(5px); scale: .6; }
 
 /* Thin scroll progress line at the very top of the viewport. */
 #scroll-progress {

@@ -21,7 +21,7 @@ const toolCount = resumeSkills.reduce((n, g) => n + g.items.length, 0);
   <DevOpsLoop />
   <div class="inventory">
     <details>
-      <summary><span class="chev" aria-hidden="true">›</span>Full technology inventory <span class="muted">({toolCount} entries)</span></summary>
+      <summary><span class="chev" aria-hidden="true"><span class="ci ci-closed">›</span><span class="ci ci-open">›</span></span>Full technology inventory <span class="muted">({toolCount} entries)</span></summary>
       <dl>
         {resumeSkills.map((g) => (
           <div><dt>{g.group}</dt><dd>{g.items.join(', ')}</dd></div>

@@ -125,6 +125,8 @@ import { loopStages } from '../data/devopsLoop';
 
 <script>
   import { initDevOpsLoop } from '../scripts/devops-loop';
+  import { whenIdle } from '../scripts/motion';
   const root = document.getElementById('devops-loop');
-  if (root && document.documentElement.classList.contains('motion')) initDevOpsLoop(root);
+  // The particle loop is not needed for first paint: start it once the main thread is idle.
+  if (root && document.documentElement.classList.contains('motion')) whenIdle(() => initDevOpsLoop(root));
 </script>

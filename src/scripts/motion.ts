@@ -2,10 +2,12 @@
  * Motion controller: the single owner of scroll, reveal and pointer-driven motion.
  *
  * Contract (used by components via data attributes; no per-component listeners):
- *   data-reveal[="up|fade|scale|card|heading|cinematic"]
+ *   data-reveal[="up|fade|scale|card|heading|cinematic|mask"]
  *       Hidden until it enters the viewport, then gets `.is-in`. Styles live in global.css.
  *       Only active when <html> has `.motion` (JS on, reduced motion off), so content is
  *       never hidden for no-JS or reduced-motion visitors.
+ *       "mask" is for section heads: the h2's words (.mw > .mwi) rise out of an overflow mask,
+ *       as in the hero name, while the rest of the head only fades.
  *   data-reveal-group
  *       Container: its [data-reveal] descendants reveal together, staggered in DOM order.
  *   data-inview
@@ -33,6 +35,13 @@ export const EASE_OUT = 'cubic-bezier(.16,1,.3,1)';
 const mq = (q: string) => typeof matchMedia === 'function' && matchMedia(q).matches;
 export const prefersReducedMotion = () => mq('(prefers-reduced-motion: reduce)');
 export const finePointer = () => mq('(hover: hover) and (pointer: fine)');
+
+/** Run `cb` after first paint, once the main thread is idle (or after `timeout` ms at most). */
+export function whenIdle(cb: () => void, timeout = 1500) {
+  const ric = (window as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+  // Two frames first, so the callback can never land before the first frame is painted.
+  requestAnimationFrame(() => requestAnimationFrame(() => (ric ? ric(cb, { timeout }) : window.setTimeout(cb, 1))));
+}
 
 // ---------------------------------------------------------------------------
 // One scroll loop for the whole page.

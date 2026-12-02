@@ -29,7 +29,8 @@ const has = (v?: string | string[]) => !!v && (typeof v === 'string' || v.length
 // Keep within ~160 characters so search results don't truncate it.
 const short = c.seoTitle ?? c.title;
 const base = `${short}: ${c.headline}.`;
-const description = `${base} Case study by ${profile.name}, Lead SRE.`.length <= 160 ? `${base} Case study by ${profile.name}, Lead SRE.` : base.slice(0, 160);
+const withBy = `${base} Case study by ${profile.name}, Lead SRE.`;
+const description = withBy.length <= 160 ? withBy : base.length <= 160 ? base : `${base.slice(0, 157).replace(/[\s,;:]+\S*$/, '')}…`;
 const vtCss = caseStudies
   .filter((x) => x.feature)
   .map((x) => `::view-transition-group(cs-title-${x.id}){animation-duration:var(--dur-slow);animation-timing-function:var(--ease-out);}`)
@@ -88,7 +89,6 @@ const jsonLd = [
     </dl>
 
     {f.visual?.kind === 'log-stream' && <LogStream visual={f.visual} />}
-    {f.visual?.kind === 'gateway' && <GatewayFlow visual={f.visual} />}
     {f.media && mediaImg && (
       <figure class="media">
         <Picture src={mediaImg} formats={['avif', 'webp']} widths={[480, 768, 1024]} sizes="(min-width: 1000px) 896px, 100vw" alt={f.media.alt} class="media-img" loading="lazy" />
@@ -98,7 +98,10 @@ const jsonLd = [
 
     <section class="block" aria-labelledby="arch">
       <h2 id="arch" data-reveal="heading">Architecture</h2>
-      <Diagram columns={f.diagram.columns} caption={f.diagram.caption} label={`${c.title} architecture, by stage`} />
+      {/* A gateway figure is the architecture; the diagram data still feeds the Markdown version. */}
+      {f.visual?.kind === 'gateway'
+        ? <GatewayFlow visual={f.visual} />
+        : <Diagram columns={f.diagram.columns} caption={f.diagram.caption} label={`${c.title} architecture, by stage`} />}
     </section>
 
     {f.evolution && (

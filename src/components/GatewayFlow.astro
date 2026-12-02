@@ -66,10 +66,10 @@ const svg = (L: Layout) => {
   const ins = L.clients.map(f).map((c) => `M${S(c)} C${S({ x: c.x + (g.x - c.x) * 0.6, y: c.y })} ${S({ x: g.x - (g.x - c.x) * 0.35, y: g.y })} ${S(g)}`);
   const trunk = `M${S(g)} L${S({ x: cn + 3, y: g.y })}`;
   const outs = L.providers.map(f).map((p) => `M${S({ x: cn + 3, y: g.y })} C${S({ x: cn + (p.x - cn) * 0.55, y: g.y })} ${S({ x: p.x - (p.x - cn) * 0.35, y: p.y })} ${S(p)}`);
-  const bx = L.checks[Math.max(0, v.checks.findIndex((c) => c.block))];
+  // Metrics and logs: from the gateway for every call, and Bedrock's own invocation logs.
   const mid = (g.y + o.y) / 2;
-  const log = `M${S({ x: bx, y: g.y })} C${S({ x: bx, y: mid })} ${S({ x: o.x, y: mid })} ${S(o)}`;
-  return { ins, trunk, outs, log };
+  const logs = [g.x, cn + 3].map((x) => `M${S({ x, y: g.y })} C${S({ x, y: mid })} ${S({ x: o.x, y: mid })} ${S(o)}`);
+  return { ins, trunk, outs, logs };
 };
 const sd = svg(desk);
 const sp = svg(phone);
@@ -90,7 +90,7 @@ const list = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1)
           {S.ins.map((d, i) => <path class={`in c${i}`} d={d} />)}
           <path class="trunk" d={S.trunk} />
           {S.outs.map((d) => <path class="out" d={d} />)}
-          <path class="log" d={S.log} />
+          {S.logs.map((d) => <path class="log" d={d} />)}
         </svg>
       );
     })}
@@ -127,7 +127,7 @@ const list = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1)
     Illustrative, not real volumes. Requests from {list(v.clients.map((c) => c.label))} enter the {v.gateway.label} and
     pass {list(v.checks.map((c) => c.label.toLowerCase()))} checks in order before reaching {list(v.providers.map((p) => p.label))}.
     {blocker && <> <span class="k-red">Red</span>: turned back by the {blocker.toLowerCase()}.</>}
-    {' '}<span class="k-green">Green</span>: checked responses streaming back. <span class="k-log">Purple</span>: invocation logs.
+    {' '}<span class="k-green">Green</span>: checked responses streaming back. <span class="k-log">Purple</span>: metrics and logs from every call.
   </figcaption>
 </figure>
 

@@ -152,17 +152,22 @@ export function start(fig: HTMLElement, reduce: MediaQueryList) {
             if (k === blockIdx && d.blocked) {
               flash[k] = { a: 1, red: true };
               d.dir = -1; d.turned = true; d.col = cols.no; d.v *= 0.8;
-              spawnLog(now);
             } else {
               if (!flash[k].red || flash[k].a < 0.3) flash[k] = { a: Math.max(flash[k].a, 0.8), red: false };
-              if (k === blockIdx) spawnLog(now);
             }
+            // Every call is logged with usage metrics by the gateway, blocked or not.
+            if (k === 0 && Math.random() < 0.7) spawnLog(gw);
           }
         });
       }
       if (d.kind === 'req' && d.turned) d.a -= dt * 0.9;
       if (d.s >= d.route.total) {
-        if (d.kind === 'req') { rings.push({ ...providers[d.provider], col: cols.ok, t: 0 }); spawnResponse(d); }
+        if (d.kind === 'req') {
+          rings.push({ ...providers[d.provider], col: cols.ok, t: 0 });
+          spawnResponse(d);
+          // ...and Bedrock writes its own invocation log.
+          if (Math.random() < 0.7) spawnLog({ x: (checks[checks.length - 1] ?? gw.x) + W * 0.025, y: gw.y });
+        }
         else if (d.kind === 'res' && Math.random() < 0.3) rings.push({ ...clients[d.client], col: cols.ok, t: 0 });
         else if (d.kind === 'log' && Math.random() < 0.5) rings.push({ ...obs, col: cols.log, t: 0 });
         continue;

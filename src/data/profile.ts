@@ -24,6 +24,7 @@ export const profile = {
     { value: '150+', label: 'AWS accounts supported', context: 'Across my roles at Cvent, AKQA and Latitude Financial Services.' },
     { value: '~880M', label: 'log events per week migrated', context: 'Splunk to Datadog at Cvent, unifying logs, metrics and traces on one platform.' },
     { value: '50k+', label: 'concurrent users at launch', context: 'In the first 10 minutes of a Netflix game launch at AKQA, on Kubernetes clusters I designed.' },
+    { value: '100k+', label: 'AI gateway requests', context: 'From 30+ developers in its first month, through the governed AI gateway I built on Amazon Bedrock. Aggregate usage only.' },
   ],
 };
 
@@ -99,7 +100,7 @@ export const experience: Role[] = [
       { label: 'Team leadership', text: 'Lead a team of 10 offshore engineers in India, bridging client expectations and offshore delivery for infrastructure support across 80+ AWS accounts.', top: true },
       { label: 'Support model', text: 'Streamlined intake for all additional workloads through ServiceNow and set up a follow-the-sun model across Melbourne and India for 24x7 support.' },
       { label: 'AI SRE (Alfred)', text: 'Designed and built a multi-agent incident investigator, now live in production on Amazon Bedrock AgentCore, orchestrating AWS DevOps Agent with Datadog, Dynatrace, Buildkite and GitHub, with dependency-graph blast radius on pull requests.', top: true },
-      { label: 'Governed AI gateway', text: 'Designed and shipped an AI gateway over Amazon Bedrock, live in production, so GitHub Copilot, Claude Code, Xcode and Android Studio can use Claude and OpenAI models with a mandatory server-side guardrail, a model allow-list and per-developer keys for cost attribution.', href: '/projects/claude-bedrock-proxy/', top: true },
+      { label: 'Governed AI gateway', text: 'Designed and shipped an AI gateway over Amazon Bedrock, live in production, so GitHub Copilot, Claude Code, Xcode and Android Studio can use Claude and OpenAI models with a mandatory server-side guardrail, a model allow-list and per-developer keys for cost attribution. In its first month: 100k+ requests from 30+ developers, 96% of ~18.7B prompt tokens served from cache, 440+ unsafe requests blocked and zero stream deadline overruns.', href: '/projects/claude-bedrock-proxy/', top: true },
       { label: 'ECS upgrade automation', text: 'Automated ECS cluster upgrades across all environments with zero manual intervention, moving clusters to CIS-hardened Amazon Linux 2023 AMIs.', top: true },
       { label: 'Patch automation', text: 'Removed ClickOps from monthly patching by introducing Ivanti Security Controls; designed the networking and architecture the team built on.' },
       { label: 'Observability consolidation', text: 'Migrated 20M+ log events per week from Sumo Logic to Datadog, including Grok parsing pipelines for payment logs and transaction-orphan detection monitors, for single-pane dashboards and lower MTTR.', top: true },

@@ -178,7 +178,7 @@ export const branches = {
     org: 'Viable Solutions (via Synechron), for Latitude Financial Services',
     period: 'Aug 2025 – Present',
     highlights: [
-      'Lead a team of 10 offshore engineers supporting 80+ AWS accounts',
+      'Lead a team of 10 offshore engineers supporting 150+ AWS accounts',
       'ServiceNow intake for all additional workloads and a follow-the-sun 24x7 support model',
       'Zero-touch ECS cluster upgrades to CIS-hardened Amazon Linux 2023 AMIs',
       'Removed ClickOps from monthly patching with Ivanti Security Controls',
@@ -214,15 +214,16 @@ export const branches = {
     label: 'Bedrock proxy',
     parent: 'latitude',
     colour: 'orange',
-    title: 'Claude for Developers',
+    title: 'Claude and OpenAI models in GitHub Copilot, governed on Amazon Bedrock',
     org: 'Latitude Financial Services (client, via Viable Solutions and Synechron)',
-    period: 'Since Sep 2026',
+    period: 'Sep 2026 · live since Nov 2026',
     highlights: [
-      'OpenAI-compatible Lambda proxy over Bedrock so GitHub Copilot (BYOK) can use Claude models',
-      'Mandatory server-side guardrail',
-      'Per-developer keys for cost attribution',
+      'OpenAI-compatible proxy over Amazon Bedrock so GitHub Copilot (BYOK) can use Claude and OpenAI models',
+      'The only Bedrock caller in its account: mandatory server-side guardrail and model allow-list on every request',
+      'Buffered and streaming paths through API Gateway and Lambda, over private VPC endpoints',
+      'Per-developer keys for cost attribution, with weekly budgets and usage dashboards',
     ],
-    stack: ['aws-bedrock', 'aws-lambda', 'claude', 'guardrails'],
+    stack: ['aws-bedrock', 'aws-lambda', 'claude', 'openai', 'guardrails', 'terraform'],
   },
 } satisfies Record<string, Branch>;
 
@@ -352,7 +353,7 @@ export const commits: (Commit & { branch: BranchId; source?: BranchId })[] = [
   {
     branch: 'latitude', kind: 'commit', date: '',
     message: 'feat: 10-engineer team, follow-the-sun 24x7 support', milestone: true,
-    body: 'Lead a team of 10 offshore engineers in India across 80+ AWS accounts. Streamlined intake for all additional workloads through ServiceNow and set up a follow-the-sun model across Melbourne and India for 24x7 support.',
+    body: 'Lead a team of 10 offshore engineers in India across 150+ AWS accounts. Streamlined intake for all additional workloads through ServiceNow and set up a follow-the-sun model across Melbourne and India for 24x7 support.',
   },
   { branch: 'ai', kind: 'branch', message: 'Alfred: multi-agent AI SRE prototype', date: 'Mar 2026' },
   {
@@ -396,11 +397,15 @@ export const commits: (Commit & { branch: BranchId; source?: BranchId })[] = [
     message: 'feat: Buildkite Build Watcher, an open-source Chrome extension',
     body: 'Side project, live on the Chrome Web Store: a Manifest V3 extension that plays a distinct chime when a Buildkite build passes, fails or is blocked on input, and auto-watches builds you trigger.',
   },
-  { branch: 'bedrock', kind: 'branch', message: 'Claude for developers via a Bedrock proxy', date: 'Sep 2026' },
   {
-    branch: 'bedrock', kind: 'commit', date: '',
-    message: 'feat: server-side guardrail and per-developer keys',
-    body: 'Mandatory server-side guardrail, and per-developer keys for cost attribution.',
+    branch: 'bedrock', kind: 'branch', date: 'Sep 2026',
+    message: 'Bedrock proxy: control baseline from the AI security assessment',
+    body: 'Turned an internal AI security assessment into a Terraform control baseline: customer-managed KMS key, invocation logging with PII masking, a guardrail, private VPC endpoints and security alarms.',
+  },
+  {
+    branch: 'bedrock', kind: 'commit', date: 'Oct 2026',
+    message: 'feat: OpenAI-to-Bedrock Converse proxy with streaming',
+    body: 'Translated the OpenAI chat-completions API into Bedrock Converse and back, including tool calling, image input and 1M-token context. Added response streaming through API Gateway and Lambda Web Adapter for long agentic sessions.',
   },
   {
     branch: 'latitude', kind: 'commit', date: '',
@@ -411,5 +416,15 @@ export const commits: (Commit & { branch: BranchId; source?: BranchId })[] = [
     branch: 'latitude', kind: 'commit', date: '',
     message: 'feat: active/passive failover cluster for Control-M', milestone: true,
     body: 'Designed a 2-node active/passive Windows Failover Cluster on shared EBS io2 Multi-Attach to replace single-server Control-M staging hosts across Test, Pre-Prod and Prod.',
+  },
+  {
+    branch: 'bedrock', kind: 'commit', date: 'Nov 2026',
+    message: 'feat: per-developer keys, weekly budgets and usage reporting',
+    body: 'Per-developer API keys for cost attribution, weekly budgets and usage reporting.',
+  },
+  {
+    branch: 'latitude', kind: 'merge', source: 'bedrock', date: 'Nov 2026', milestone: true,
+    message: "Merge branch 'project/claude-bedrock-proxy': live in production",
+    body: "Merge branch 'project/claude-bedrock-proxy' into work/latitude\n\nA governed AI gateway: Claude and OpenAI models in GitHub Copilot through Amazon Bedrock, with a mandatory server-side guardrail, a model allow-list and per-developer keys.",
   },
 ];

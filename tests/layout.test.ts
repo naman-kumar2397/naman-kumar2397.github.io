@@ -16,7 +16,7 @@ test('lanes are computed from data', () => {
 
 test('open branches and HEAD', () => {
   const open = Object.values(L.spans).filter((s) => s.open).map((s) => s.branch).sort();
-  assert.deepEqual(open, ['bedrock', 'latitude', 'main']);
+  assert.deepEqual(open, ['latitude', 'main']);
   assert.equal(L.rows[L.head].branch, 'latitude');
   assert.equal(L.head, commits.length - 1);
 });

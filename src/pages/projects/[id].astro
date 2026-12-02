@@ -26,7 +26,8 @@ const mediaImg = f.media ? assets[`../../assets/${f.media.file}`]?.default : und
 if (f.media && !mediaImg) throw new Error(`case study media not found: ${f.media.file}`);
 const has = (v?: string | string[]) => !!v && (typeof v === 'string' || v.length > 0);
 // Keep within ~160 characters so search results don't truncate it.
-const base = `${c.title}: ${c.headline}.`;
+const short = c.seoTitle ?? c.title;
+const base = `${short}: ${c.headline}.`;
 const description = `${base} Case study by ${profile.name}, Lead SRE.`.length <= 160 ? `${base} Case study by ${profile.name}, Lead SRE.` : base.slice(0, 160);
 const vtCss = caseStudies
   .filter((x) => x.feature)
@@ -60,7 +61,7 @@ const jsonLd = [
     },
 ];
 ---
-<Base title={`${c.title} | Case study | ${profile.name}`} description={description} jsonLd={jsonLd} ogType="article" ogImage={`/social/${c.id}.png`} ogImageAlt={`${c.title}: ${c.headline}`}>
+<Base title={`${short} | Case study | ${profile.name}`} description={description} jsonLd={jsonLd} ogType="article" ogImage={`/social/${c.id}.png`} ogImageAlt={`${c.title}: ${c.headline}`}>
   <a class="skip" href="#main">Skip to content</a>
   <RepoHeader commitCount={commits.length} projectCount={caseStudies.length} path={['projects', c.id]} current="Projects" />
   <main id="main" class="container cs">

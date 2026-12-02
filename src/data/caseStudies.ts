@@ -249,7 +249,7 @@ export const caseStudies: CaseStudy[] = [
             title: 'Enforce',
             nodes: [
               { label: 'Authentication', detail: 'Constant-time token check' },
-              { label: 'Policy', detail: 'Model allow-list and a mandatory server-side guardrail' },
+              { label: 'Policy', detail: 'Model allow-list and a server-side guardrail on every request' },
               { label: 'Budget', detail: 'Per-user weekly allowance' },
             ],
           },
@@ -257,7 +257,7 @@ export const caseStudies: CaseStudy[] = [
             title: 'Model and observe',
             nodes: [
               { label: 'Amazon Bedrock', detail: 'Converse and ConverseStream through private VPC endpoints' },
-              { label: 'Logging and dashboards', detail: 'Encrypted invocation logs with PII masking, usage dashboards' },
+              { label: 'Logging and dashboards', detail: 'Encrypted invocation logs, PII masked in log views, usage dashboards' },
             ],
           },
         ],
@@ -267,7 +267,7 @@ export const caseStudies: CaseStudy[] = [
           phase: 'Control baseline',
           when: 'September 2026',
           points: [
-            'Turned an internal AI security assessment into a Terraform control baseline: customer-managed KMS key, invocation logging with PII masking, a guardrail, private VPC endpoints and security alarms.',
+            'Turned an internal AI security assessment into a Terraform control baseline: customer-managed KMS key, encrypted invocation logging with PII masked in log views, a guardrail, private VPC endpoints and security alarms.',
           ],
         },
         {
@@ -317,9 +317,9 @@ export const caseStudies: CaseStudy[] = [
       'Translate to Bedrock’s native Converse API rather than use Bedrock’s own OpenAI-compatible endpoint, which the security assessment did not permit.',
     ],
     reliability: [
-      'Mandatory server-side guardrail and model allow-list on every request.',
-      'Private networking through VPC endpoints; inference stays inside the company AWS account.',
-      'Encrypted invocation logs with PII masking; per-developer attribution and weekly budgets.',
+      'Server-side guardrail and model allow-list applied to every request.',
+      'No internet route from the gateway: calls to Bedrock go through private VPC endpoints and inference stays inside the company AWS account. The API only accepts corporate networks and valid keys.',
+      'Encrypted invocation logs with PII masked in log views; per-developer attribution and weekly budgets.',
       'Infrastructure as code with automated tests in CI.',
     ],
     outcomes: [

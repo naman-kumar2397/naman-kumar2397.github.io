@@ -9,6 +9,8 @@
 export interface FlowStep {
   label: string;
   detail?: string;
+  /** Logo files in src/assets/logos (without .svg), shown by figures that support them. */
+  logos?: string[];
 }
 
 export interface DiagramColumn {
@@ -22,6 +24,23 @@ export interface LogStreamVisual {
   sink: string;
   /** perWeek must match the figures stated elsewhere in the study. */
   sources: { label: string; org: string; perWeek: number; display: string }[];
+}
+
+/**
+ * Animated figure: requests from several client tools pass one gateway and its checks on the way
+ * to the model providers. Illustrative only: dot rates are not real volumes.
+ */
+export interface GatewayVisual {
+  kind: 'gateway';
+  clients: FlowStep[];
+  gateway: FlowStep;
+  /** In order. `block` marks the check that turns some requests back (drawn in red). */
+  checks: { label: string; block?: boolean }[];
+  providers: FlowStep[];
+  observe: FlowStep;
+  /** Label for the boundary around the gateway and the providers. */
+  boundary: string;
+  boundaryLogo?: string;
 }
 
 /** Extra content for a dedicated /projects/<id>/ page. */
@@ -39,7 +58,7 @@ export interface Feature {
   /** Public write-up of the project, linked from the page header. */
   publicLink?: { label: string; href: string };
   /** Optional interactive figure, shown after the key facts. */
-  visual?: LogStreamVisual;
+  visual?: LogStreamVisual | GatewayVisual;
   /** Optional phased history, oldest first. */
   evolution?: { phase: string; when?: string; points: string[] }[];
 }
@@ -195,14 +214,34 @@ export const caseStudies: CaseStudy[] = [
         { label: 'Status', value: 'Live in production since November 2026' },
         { label: 'Platform', value: 'Amazon Bedrock, API Gateway and AWS Lambda, defined in Terraform' },
       ],
+      visual: {
+        kind: 'gateway',
+        clients: [
+          { label: 'VS Code Copilot', detail: 'Chat and CLI', logos: ['visual-studio-code'] },
+          { label: 'GitHub Copilot app', detail: 'BYOK', logos: ['github-copilot'] },
+          { label: 'Claude Code', detail: 'Bedrock-format route', logos: ['claude-icon'] },
+          { label: 'Xcode', detail: 'Per-developer key', logos: ['xcode'] },
+          { label: 'Android Studio', detail: 'Per-developer key', logos: ['android-icon'] },
+        ],
+        gateway: { label: 'AI gateway', detail: 'API Gateway and Lambda', logos: ['aws-api-gateway', 'aws-lambda'] },
+        checks: [{ label: 'Auth' }, { label: 'Allow-list' }, { label: 'Guardrail', block: true }, { label: 'Budget' }],
+        providers: [
+          { label: 'Anthropic', detail: 'Claude models', logos: ['anthropic-icon'] },
+          { label: 'OpenAI', detail: 'GPT models', logos: ['openai-icon'] },
+        ],
+        observe: { label: 'Logs and dashboards', detail: 'PII masked, per developer', logos: ['aws-cloudwatch', 'datadog'] },
+        boundary: 'Company AWS account · Amazon Bedrock',
+        boundaryLogo: 'aws-bedrock',
+      },
       diagram: {
         caption: 'Production architecture, simplified. Client systems, data and access controls are deliberately not shown.',
         columns: [
           {
             title: 'Entry points',
             nodes: [
-              { label: 'GitHub Copilot BYOK', detail: 'Organisation-wide custom models' },
-              { label: 'Personal API keys', detail: 'Per-developer access for other tools' },
+              { label: 'GitHub Copilot', detail: 'VS Code Chat and CLI, and the Copilot app (BYOK)' },
+              { label: 'Claude Code', detail: 'Bedrock-format route, per-developer key' },
+              { label: 'Xcode and Android Studio', detail: 'Per-developer keys' },
             ],
           },
           { title: 'Gateway', nodes: [{ label: 'API Gateway and Lambda', detail: 'In-VPC, buffered and streaming paths' }] },
@@ -263,17 +302,17 @@ export const caseStudies: CaseStudy[] = [
       confidentiality: 'The production code is internal to the client. This page describes public AWS services and design principles only; no client data, systems or usage are shown.',
     },
     seoTitle: 'Governed AI gateway on Amazon Bedrock',
-    title: 'Claude and OpenAI models in GitHub Copilot, governed on Amazon Bedrock',
+    title: 'A governed AI gateway on Amazon Bedrock',
     context: 'Latitude Financial Services (client, via Viable Solutions and Synechron)',
     status: 'Shipped',
-    headline: 'Live in production: an OpenAI-compatible proxy with controls enforced server-side',
+    headline: 'Live in production: one governed endpoint for Claude and OpenAI models across GitHub Copilot, Claude Code, Xcode and Android Studio',
     overview:
-      'Developers wanted frontier models in GitHub Copilot. At a regulated financial services company that only works if security controls hold whether or not the caller cooperates. I built an OpenAI-compatible proxy over Amazon Bedrock that is the only Bedrock caller in its account, so every request passes the same guardrail, model allow-list and network path.',
+      'Developers wanted frontier models in the tools they already use. At a regulated financial services company that only works if security controls hold whether or not the caller cooperates. I built an AI gateway over Amazon Bedrock that is the only Bedrock caller in its account, so every request passes the same guardrail, model allow-list and network path, whichever tool sent it.',
     problem:
-      'Developers wanted Claude and OpenAI models in their editor, but the controls an AI security assessment demands (guardrails, approved models only, private networking, auditable logs, cost attribution) cannot be left to each client to apply.',
+      'Developers wanted Claude and OpenAI models in their editors and coding agents, but the controls an AI security assessment demands (guardrails, approved models only, private networking, auditable logs, cost attribution) cannot be left to each client to apply.',
     decisions: [
-      'OpenAI-compatible API, so Copilot BYOK can call it without client changes.',
-      'The proxy is the only Bedrock caller in the account, so controls apply without caller cooperation.',
+      'An OpenAI-compatible API, so GitHub Copilot, Xcode and Android Studio can call it without client changes, plus a Bedrock-format route for Claude Code.',
+      'The gateway is the only Bedrock caller in the account, so controls apply without caller cooperation.',
       'GitHub holds only an opaque bearer token; AWS request signing stays inside the account.',
       'Translate to Bedrock’s native Converse API rather than use Bedrock’s own OpenAI-compatible endpoint, which the security assessment did not permit.',
     ],
@@ -285,7 +324,7 @@ export const caseStudies: CaseStudy[] = [
     ],
     outcomes: [
       'Live in production since November 2026, with streaming enabled.',
-      'Claude and OpenAI models available in GitHub Copilot through one governed endpoint.',
+      'Claude and OpenAI models available in GitHub Copilot, Claude Code, Xcode and Android Studio through one governed gateway.',
       'Usage attributed per developer, with budgets and dashboards.',
     ],
     stack: ['Amazon Bedrock', 'Bedrock Guardrails', 'API Gateway', 'AWS Lambda (Python)', 'Terraform', 'AWS KMS', 'Datadog', 'Buildkite', 'GitHub Copilot'],

@@ -211,14 +211,14 @@ export const branches = {
   bedrock: {
     name: 'project/claude-bedrock-proxy',
     type: 'project',
-    label: 'Bedrock proxy',
+    label: 'AI gateway',
     parent: 'latitude',
     colour: 'orange',
-    title: 'Claude and OpenAI models in GitHub Copilot, governed on Amazon Bedrock',
+    title: 'A governed AI gateway on Amazon Bedrock',
     org: 'Latitude Financial Services (client, via Viable Solutions and Synechron)',
     period: 'Sep 2026 · live since Nov 2026',
     highlights: [
-      'OpenAI-compatible proxy over Amazon Bedrock so GitHub Copilot (BYOK) can use Claude and OpenAI models',
+      'AI gateway over Amazon Bedrock serving Claude and OpenAI models to GitHub Copilot, Claude Code, Xcode and Android Studio',
       'The only Bedrock caller in its account: mandatory server-side guardrail and model allow-list on every request',
       'Buffered and streaming paths through API Gateway and Lambda, over private VPC endpoints',
       'Per-developer keys for cost attribution, with weekly budgets and usage dashboards',
@@ -399,7 +399,7 @@ export const commits: (Commit & { branch: BranchId; source?: BranchId })[] = [
   },
   {
     branch: 'bedrock', kind: 'branch', date: 'Sep 2026',
-    message: 'Bedrock proxy: control baseline from the AI security assessment',
+    message: 'AI gateway: control baseline from the AI security assessment',
     body: 'Turned an internal AI security assessment into a Terraform control baseline: customer-managed KMS key, invocation logging with PII masking, a guardrail, private VPC endpoints and security alarms.',
   },
   {
@@ -425,6 +425,6 @@ export const commits: (Commit & { branch: BranchId; source?: BranchId })[] = [
   {
     branch: 'latitude', kind: 'merge', source: 'bedrock', date: 'Nov 2026', milestone: true,
     message: "Merge branch 'project/claude-bedrock-proxy': live in production",
-    body: "Merge branch 'project/claude-bedrock-proxy' into work/latitude\n\nA governed AI gateway: Claude and OpenAI models in GitHub Copilot through Amazon Bedrock, with a mandatory server-side guardrail, a model allow-list and per-developer keys.",
+    body: "Merge branch 'project/claude-bedrock-proxy' into work/latitude\n\nA governed AI gateway on Amazon Bedrock, serving GitHub Copilot, Claude Code, Xcode and Android Studio, with a mandatory server-side guardrail, a model allow-list and per-developer keys.",
   },
 ];

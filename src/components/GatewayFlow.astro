@@ -1,0 +1,258 @@
+---
+/*
+ * Gateway flow: requests from several client tools enter one AI gateway, pass its checks in
+ * order and reach the model providers; checked responses stream back. Some requests are turned
+ * back at the guardrail (red) and every call leaves an invocation log (purple).
+ *
+ * Illustrative only: dot rates show the shape of the traffic, not real volumes.
+ *
+ * Labels, nodes, caption and a static drawing are plain HTML/SVG (readable without JS, by
+ * crawlers and screen readers). The moving dots are a 2D canvas, started only near the viewport,
+ * never with reduced motion or Save-Data, and paused while off screen. Node positions are CSS
+ * percentages with a desktop layout (2:1, left to right) and a phone layout (3:4, top to bottom);
+ * the canvas reads them from the DOM,
+ * so the dots always follow the drawn layout.
+ */
+import type { GatewayVisual } from '../data/caseStudies';
+interface Props { visual: GatewayVisual }
+const { visual: v } = Astro.props;
+
+// Brand logos (src/assets/logos, CC0 SVG Logos), inlined at build time: no requests, no JS.
+const logoFiles = import.meta.glob<string>('../assets/logos/*.svg', { query: '?raw', import: 'default', eager: true });
+const logo = (n: string) => {
+  const svg = logoFiles[`../assets/logos/${n}.svg`];
+  if (!svg) throw new Error(`GatewayFlow: no logo "${n}"`);
+  return svg;
+};
+
+type Pt = { x: number; y: number };
+/**
+ * Positions are percentages of the stage. `checks` are positions along the flow and `band` the
+ * request band across it. Desktop flows left to right; the phone layout flows top to bottom.
+ */
+type Layout = { vertical: boolean; h: number; clients: Pt[]; gateway: Pt; checks: number[]; band: [number, number]; providers: Pt[]; observe: Pt; box: [number, number, number, number] };
+const spread = (n: number, a: number, b: number) => Array.from({ length: n }, (_, i) => (n === 1 ? (a + b) / 2 : a + ((b - a) * i) / (n - 1)));
+const desk: Layout = {
+  vertical: false,
+  h: 500,
+  clients: spread(v.clients.length, 12, 86).map((y) => ({ x: 6, y })),
+  gateway: { x: 31, y: 50 },
+  checks: spread(v.checks.length, 45, 69),
+  band: [37, 63],
+  providers: spread(v.providers.length, 27, 73).map((y) => ({ x: 90, y })),
+  observe: { x: 61, y: 88 },
+  box: [22, 5, 98.5, 95],
+};
+const phone: Layout = {
+  vertical: true,
+  h: 1333,
+  clients: spread(v.clients.length, 10, 90).map((x) => ({ x, y: 11 })),
+  gateway: { x: 50, y: 30 },
+  checks: spread(v.checks.length, 42, 66),
+  band: [38, 62],
+  providers: spread(v.providers.length, 28, 72).map((x) => ({ x, y: 88 })),
+  observe: { x: 88, y: 76 },
+  box: [3, 21, 97, 98.5],
+};
+
+// SVG (viewBox 1000 x h) drawing of the same routes, for the no-JS / reduced-motion figure.
+// Routes are built in flow space (x along the flow, y across it) and mapped back to the stage.
+const svg = (L: Layout) => {
+  const f = (p: Pt): Pt => (L.vertical ? { x: p.y, y: p.x } : p);
+  const S = (q: Pt) => { const p = f(q); return `${p.x * 10} ${(p.y / 100) * L.h}`; };
+  const g = f(L.gateway);
+  const o = f(L.observe);
+  const cn = L.checks[L.checks.length - 1];
+  const ins = L.clients.map(f).map((c) => `M${S(c)} C${S({ x: c.x + (g.x - c.x) * 0.6, y: c.y })} ${S({ x: g.x - (g.x - c.x) * 0.35, y: g.y })} ${S(g)}`);
+  const trunk = `M${S(g)} L${S({ x: cn + 3, y: g.y })}`;
+  const outs = L.providers.map(f).map((p) => `M${S({ x: cn + 3, y: g.y })} C${S({ x: cn + (p.x - cn) * 0.55, y: g.y })} ${S({ x: p.x - (p.x - cn) * 0.35, y: p.y })} ${S(p)}`);
+  const bx = L.checks[Math.max(0, v.checks.findIndex((c) => c.block))];
+  const mid = (g.y + o.y) / 2;
+  const log = `M${S({ x: bx, y: g.y })} C${S({ x: bx, y: mid })} ${S({ x: o.x, y: mid })} ${S(o)}`;
+  return { ins, trunk, outs, log };
+};
+const sd = svg(desk);
+const sp = svg(phone);
+const pos = (d: Pt, p: Pt) => `--xd:${d.x}%;--yd:${d.y}%;--xp:${p.x}%;--yp:${p.y}%`;
+const box = (d: Layout['box'], p: Layout['box']) =>
+  `--bl:${d[0]}%;--bt:${d[1]}%;--bw:${d[2] - d[0]}%;--bh:${d[3] - d[1]}%;--blp:${p[0]}%;--btp:${p[1]}%;--bwp:${p[2] - p[0]}%;--bhp:${p[3] - p[1]}%`;
+const band = `--b0:${desk.band[0]}%;--b1:${desk.band[1]}%;--b0p:${phone.band[0]}%;--b1p:${phone.band[1]}%`;
+const blocker = v.checks.find((c) => c.block)?.label;
+const list = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+---
+<figure class="gw" data-gateway-flow>
+  <div class="stage" style={band}>
+    <div class="boundary" style={box(desk.box, phone.box)}><span>{v.boundaryLogo && <i class="blogo" aria-hidden="true" set:html={logo(v.boundaryLogo)} />}{v.boundary.split(' · ').map((part, i) => (i === 0 ? part : <span class="more"> · {part}</span>))}</span></div>
+    {[['d', sd, desk.h], ['p', sp, phone.h]].map(([k, s, h]) => {
+      const S = s as typeof sd;
+      return (
+        <svg class={`fallback fb-${k}`} viewBox={`0 0 1000 ${h}`} preserveAspectRatio="none" aria-hidden="true">
+          {S.ins.map((d, i) => <path class={`in c${i}`} d={d} />)}
+          <path class="trunk" d={S.trunk} />
+          {S.outs.map((d) => <path class="out" d={d} />)}
+          <path class="log" d={S.log} />
+        </svg>
+      );
+    })}
+    <canvas class="fx" aria-hidden="true"></canvas>
+
+    {v.clients.map((c, i) => (
+      <div class={`node client c${i} a${i % 2}${i === 0 ? ' first' : ''}${i === v.clients.length - 1 ? ' last' : ''}`} data-role="client" style={pos(desk.clients[i], phone.clients[i])}>
+        <span class="tile" aria-hidden="true">{(c.logos ?? []).map((n) => <Fragment set:html={logo(n)} />)}</span>
+        <span class="lbl"><b>{c.label}</b>{c.detail && <span>{c.detail}</span>}</span>
+      </div>
+    ))}
+    <div class="node gateway" data-role="gateway" style={pos(desk.gateway, phone.gateway)}>
+      <span class="tile hub" aria-hidden="true">{(v.gateway.logos ?? []).map((n) => <Fragment set:html={logo(n)} />)}</span>
+      <span class="lbl"><b>{v.gateway.label}</b>{v.gateway.detail && <span>{v.gateway.detail}</span>}</span>
+    </div>
+    {v.checks.map((c, i) => (
+      <div class={`check k${i % 2}${c.block ? ' block' : ''}`} data-role="check" data-block={c.block ? '' : undefined} style={`--xd:${desk.checks[i]}%;--yp:${phone.checks[i]}%`}>
+        <span class="bar" aria-hidden="true"></span>
+        <span class="clbl">{c.label}</span>
+      </div>
+    ))}
+    {v.providers.map((p, i) => (
+      <div class={`node provider p${i}`} data-role="provider" style={pos(desk.providers[i], phone.providers[i])}>
+        <span class="tile" aria-hidden="true">{(p.logos ?? []).map((n) => <Fragment set:html={logo(n)} />)}</span>
+        <span class="lbl"><b>{p.label}</b>{p.detail && <span>{p.detail}</span>}</span>
+      </div>
+    ))}
+    <div class="node observe" data-role="observe" style={pos(desk.observe, phone.observe)}>
+      <span class="tile" aria-hidden="true">{(v.observe.logos ?? []).map((n) => <Fragment set:html={logo(n)} />)}</span>
+      <span class="lbl"><b>{v.observe.label}</b>{v.observe.detail && <span>{v.observe.detail}</span>}</span>
+    </div>
+  </div>
+  <figcaption>
+    Illustrative, not real volumes. Requests from {list(v.clients.map((c) => c.label))} enter the {v.gateway.label} and
+    pass {list(v.checks.map((c) => c.label.toLowerCase()))} checks in order before reaching {list(v.providers.map((p) => p.label))}.
+    {blocker && <> <span class="k-red">Red</span>: turned back by the {blocker.toLowerCase()}.</>}
+    {' '}<span class="k-green">Green</span>: checked responses streaming back. <span class="k-log">Purple</span>: invocation logs.
+  </figcaption>
+</figure>
+
+<style>
+  .gw { margin: 24px 0 0; }
+  .stage {
+    position: relative; aspect-ratio: 2 / 1; overflow: hidden;
+    border: 1px solid var(--border); border-radius: 8px;
+    background:
+      radial-gradient(55% 75% at 90% 50%, color-mix(in srgb, var(--merged-bg) 12%, transparent), transparent 70%),
+      radial-gradient(40% 60% at 31% 50%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 70%),
+      var(--panel);
+    --c-in: var(--c-blue);
+    --c-ok: var(--c-green);
+    --c-no: var(--c-red);
+    --c-log: var(--merged-bg);
+  }
+  .fx { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity var(--dur-slow) var(--ease-standard); }
+  .fallback { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity var(--dur-slow) var(--ease-standard); }
+  .fallback path { fill: none; stroke-width: 1.5; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: .4; stroke: var(--c, var(--muted)); }
+  .fallback .trunk { stroke-width: 3; opacity: .35; stroke: var(--accent); }
+  .fallback .out { stroke: var(--c-ok); }
+  .fallback .log { stroke: var(--c-log); stroke-dasharray: 3 5; }
+  .fb-p { display: none; }
+  .gw.live .fx { opacity: 1; }
+  .gw.live .fallback { opacity: .35; }
+
+  /* Client colours (journey branch palette); the canvas reads --c from each node. */
+  .c0 { --c: var(--c-blue); }
+  .c1 { --c: var(--c-teal); }
+  .c2 { --c: var(--c-orange); }
+  .c3 { --c: var(--c-pink); }
+  .c4 { --c: var(--c-yellow); }
+  .provider { --c: var(--c-ok); }
+  .observe { --c: var(--c-log); }
+
+  .boundary {
+    position: absolute; left: var(--bl); top: var(--bt); width: var(--bw); height: var(--bh);
+    border: 1px dashed color-mix(in srgb, var(--muted) 45%, transparent); border-radius: 10px;
+  }
+  .boundary > span { position: absolute; left: 10px; top: 6px; font: 11px/1.3 var(--mono); color: var(--muted); white-space: nowrap; }
+
+  .node { position: absolute; left: var(--xd); top: var(--yd); transform: translate(-50%, -50%); }
+  /* Logo tiles: white, like app icons, so every brand mark reads in both themes. */
+  .tile {
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+    height: 32px; min-width: 32px; padding: 5px; border-radius: 9px; box-sizing: border-box;
+    background: #fff; border: 1px solid color-mix(in srgb, var(--c, var(--accent)) 50%, transparent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--c, var(--accent)) 14%, transparent), 0 2px 6px rgb(0 0 0 / .12);
+  }
+  .tile :global(svg) { display: block; height: 100%; width: auto; max-width: 30px; }
+  .hub {
+    height: 44px; padding: 8px 10px; gap: 8px; border-radius: 12px; --c: var(--accent);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 16%, transparent), 0 0 28px color-mix(in srgb, var(--accent) 40%, transparent);
+  }
+  .blogo { display: inline-block; width: 14px; height: 14px; vertical-align: -3px; margin-right: 6px; }
+  .blogo :global(svg) { display: block; width: 100%; height: 100%; }
+  .lbl { position: absolute; display: grid; white-space: nowrap; font-size: 13px; line-height: 1.3; }
+  .lbl b { font-weight: 600; }
+  .lbl span { font-size: 12px; color: var(--muted); }
+  .client .lbl { left: 0; top: calc(100% + 6px); }
+  .gateway .lbl { left: 50%; top: calc(100% + 10px); transform: translateX(-50%); text-align: center; }
+  .provider .lbl { right: 0; text-align: right; }
+  .provider.p0 .lbl { bottom: calc(100% + 6px); }
+  .provider.p1 .lbl { top: calc(100% + 6px); }
+  .observe .lbl { left: calc(100% + 8px); top: 50%; transform: translateY(-50%); }
+
+  /* Checks: thin gates across the request band. */
+  .check { position: absolute; left: var(--xd); top: var(--b0); height: calc(var(--b1) - var(--b0)); width: 0; }
+  .bar {
+    position: absolute; left: -2px; top: 0; bottom: 0; width: 4px; border-radius: 2px;
+    background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--accent) 55%, transparent) 20%, color-mix(in srgb, var(--accent) 55%, transparent) 80%, transparent);
+  }
+  .check.block .bar { background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--c-no) 55%, transparent) 20%, color-mix(in srgb, var(--c-no) 55%, transparent) 80%, transparent); }
+  .clbl { position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); font: 600 12px/1.2 var(--sans); white-space: nowrap; }
+  .check.block .clbl { color: var(--c-no); }
+
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .k-red { color: var(--c-no); font-weight: 600; }
+  .k-green { color: var(--c-ok); font-weight: 600; }
+  .k-log { color: var(--c-log); font-weight: 600; }
+
+  @media (max-width: 640px) {
+    .stage { aspect-ratio: 3 / 4; }
+    .fb-d { display: none; }
+    .fb-p { display: block; }
+    .node { left: var(--xp); top: var(--yp); }
+    .boundary { left: var(--blp); top: var(--btp); width: var(--bwp); height: var(--bhp); }
+    .lbl { font-size: 12px; }
+    .lbl span { font-size: 11px; }
+    .tile { height: 26px; min-width: 26px; padding: 4px; border-radius: 7px; }
+    .hub { height: 36px; padding: 6px 8px; gap: 6px; }
+    .gateway .lbl span, .client .lbl span, .observe .lbl span, .boundary .more { display: none; }
+
+    /* Top to bottom: clients across the top (labels alternate above and below), the gateway's
+       label beside it, checks as horizontal gates labelled on the left, providers at the bottom. */
+    .client .lbl { left: 50%; transform: translateX(-50%); text-align: center; }
+    .client.a0 .lbl { top: auto; bottom: calc(100% + 5px); }
+    .client.first .lbl { left: -4px; transform: none; text-align: left; }
+    .client.last .lbl { left: auto; right: -4px; transform: none; text-align: right; }
+    .gateway .lbl { left: calc(100% + 10px); top: 50%; transform: translateY(-50%); text-align: left; }
+    .provider .lbl, .provider.p0 .lbl, .provider.p1 .lbl { right: auto; left: 50%; bottom: auto; top: calc(100% + 6px); transform: translateX(-50%); text-align: center; }
+    .observe .lbl { left: auto; right: 0; top: calc(100% + 6px); transform: none; text-align: right; }
+
+    .check { left: var(--b0p); width: calc(var(--b1p) - var(--b0p)); top: var(--yp); height: 0; }
+    .bar { left: 0; right: 0; top: -2px; bottom: auto; width: auto; height: 4px; }
+    .bar { background: linear-gradient(to right, transparent, color-mix(in srgb, var(--accent) 55%, transparent) 20%, color-mix(in srgb, var(--accent) 55%, transparent) 80%, transparent); }
+    .check.block .bar { background: linear-gradient(to right, transparent, color-mix(in srgb, var(--c-no) 55%, transparent) 20%, color-mix(in srgb, var(--c-no) 55%, transparent) 80%, transparent); }
+    .clbl { left: auto; right: calc(100% + 8px); bottom: auto; top: 50%; transform: translateY(-50%); font-size: 11px; }
+  }
+</style>
+
+<script>
+  const fig = document.querySelector<HTMLElement>('[data-gateway-flow]');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+
+  if (fig && !reduce.matches && !saveData && 'IntersectionObserver' in window) {
+    const near = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      near.disconnect();
+      const idle = (window as Window & { requestIdleCallback?: (cb: () => void, o?: object) => void }).requestIdleCallback;
+      const go = () => import('../scripts/gateway-flow').then((m) => m.start(fig, reduce));
+      if (idle) idle(go, { timeout: 2000 }); else setTimeout(go, 300);
+    }, { rootMargin: '300px 0px' });
+    near.observe(fig);
+  }
+</script>

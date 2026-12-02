@@ -1,5 +1,6 @@
 ---
 import { profile } from '../data/profile';
+import { publishedPosts } from '../lib/writing';
 
 interface Props {
   commitCount: number;
@@ -14,10 +15,14 @@ interface Props {
 const { commitCount, projectCount, path = [], current, tabs: customTabs } = Astro.props;
 const onHome = path.length === 0;
 const base = onHome ? '' : '/';
+const postCount = customTabs ? 0 : (await publishedPosts()).length;
 const tabs: { href: string; label: string; count?: number }[] = customTabs ?? [
   { href: `${base}#top`, label: 'Overview' },
   { href: `${base}#experience`, label: 'Experience' },
   { href: `${base}#projects`, label: 'Projects', count: projectCount },
+  // A page of its own rather than a home-page section, so a path link everywhere. Hidden until
+  // the first post is published, so visitors never meet an empty section.
+  ...(postCount > 0 ? [{ href: '/writing/', label: 'Writing', count: postCount }] : []),
   { href: `${base}#skills`, label: 'Skills' },
   { href: `${base}#journey`, label: 'Journey', count: commitCount },
   { href: `${base}#contact`, label: 'Contact' },
@@ -119,12 +124,17 @@ const isCurrent = (label: string, i: number) => (onHome ? i === 0 : label === cu
   };
   // Initial placement without animation; enable transitions from the next frame on.
   place(false);
+  // On a sub-page whose tab sits past the edge of the scrolling bar on phones (Writing), bring it
+  // into view. Horizontal only: the page itself never scrolls.
+  const cur = bar?.querySelector<HTMLElement>('.tab[aria-current="page"]');
+  if (bar && cur && cur.offsetLeft + cur.offsetWidth > bar.clientWidth) bar.scrollLeft = cur.offsetLeft - 16;
   // Re-measure on bar resize (and after fonts change widths) without animating.
   if (bar && 'ResizeObserver' in window) new ResizeObserver(() => place(false)).observe(bar);
   if (document.fonts?.ready) document.fonts.ready.then(() => place(false));
 
-  // Scroll-spy only where the tab links are in-page hashes (the home page and its alternate).
-  const spyTabs = tabs.every((t) => t.getAttribute('href')!.startsWith('#')) ? tabs : [];
+  // Scroll-spy only the tabs that are in-page hashes (the home page and its alternate); Writing
+  // is a page link and never becomes current by scrolling.
+  const spyTabs = tabs.filter((t) => t.getAttribute('href')!.startsWith('#'));
   const sections = spyTabs
     .map((t) => document.getElementById(t.hash.slice(1)))
     .filter((s): s is HTMLElement => !!s);

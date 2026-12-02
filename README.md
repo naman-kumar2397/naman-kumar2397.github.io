@@ -10,6 +10,26 @@ All content is typed data; components only render it. Every claim must be tracea
 - `src/data/caseStudies.ts`: flagship case studies. Sections without source material stay empty (`TODO`) and are not rendered.
 - `src/data/journey.ts`: the git log. Branches and commits, oldest first. Lanes, spans, Open/Merged state and HEAD are computed in `src/lib/layout.ts`. `milestone: true` puts a commit in the curated Highlights view; `tag` marks awards and certifications. Blank dates are unknown and marked `TODO`.
 
+### Writing (blog posts)
+
+Posts are Markdown files in `src/content/writing/`. To add one, create `src/content/writing/<slug>.md` (the file name is the URL: lowercase words joined by hyphens) with this frontmatter:
+
+```yaml
+---
+title: "Plain title of the post"
+description: "One or two sentences, at most 160 characters. Used as the meta description and in the RSS feed."
+date: 2026-12-02          # YYYY-MM-DD
+updated: 2026-12-09       # optional, YYYY-MM-DD
+tags: [amazon-bedrock, observability]
+related: claude-bedrock-proxy   # optional: id of a case study in src/data/caseStudies.ts that has a page
+draft: true               # the default; set draft: false to publish
+---
+```
+
+Start the body at `##` headings: the page already has the title as its only `<h1>`. Code fences are highlighted at build time (GitHub light/dark themes, no JavaScript).
+
+Drafts (`draft: true`, or no `draft` field) appear in `npm run dev` only, marked as drafts. A production build leaves them out everywhere: no page, no Markdown version, not in the `/writing/` list, header count, sitemap, RSS feed or llms files. Setting `draft: false` publishes the post at `/writing/<slug>/` with a Markdown version at `/writing/<slug>.md`, and adds it to `/writing/`, `/writing/rss.xml`, the sitemap and `/llms.txt`. The build fails if the frontmatter is invalid or `related` names a case study without a page. While there are no published posts, `/writing/` shows "No posts yet." and is `noindex`.
+
 After changing resume or headline content, regenerate the committed assets:
 
 ```sh
@@ -18,7 +38,7 @@ npm run assets   # builds, then renders /resume -> public/resume.pdf and /og -> 
 
 ## Page structure
 
-Overview (hero + metrics) · Experience · Projects (case studies) · Journey (git log with Highlights/Full history and filters) · Skills · Contact. Everything renders without JavaScript; JS adds the graph, the curated view and filters.
+Overview (hero + metrics) · Experience · Projects (case studies) · Writing (its own pages under `/writing/`) · Journey (git log with Highlights/Full history and filters) · Skills · Contact. Everything renders without JavaScript; JS adds the graph, the curated view and filters.
 
 Motion: see [docs/MOTION.md](docs/MOTION.md) for the motion tokens, controller contract and inventory.
 
@@ -59,7 +79,7 @@ Campaigns: when sharing, tag the link with `?ref=` (GoatCounter also reads `utm_
 
 ## AI and agentic search
 
-Every indexable page has a Markdown version (`/index.md`, `/resume.md`, `/projects/<id>.md`), linked from the page with `<link rel="alternate" type="text/markdown">`. `/llms.txt` maps the site ([llmstxt.org](https://llmstxt.org)) and `/llms-full.txt` holds everything in one file. All of it is generated from `src/data/` by `src/lib/markdown.ts`, so it never drifts from the HTML. `robots.txt` explicitly allows search, assistant and training crawlers.
+Every indexable page has a Markdown version (`/index.md`, `/resume.md`, `/projects/<id>.md`, `/writing.md`, `/writing/<slug>.md`), linked from the page with `<link rel="alternate" type="text/markdown">`. `/llms.txt` maps the site ([llmstxt.org](https://llmstxt.org)) and `/llms-full.txt` holds everything in one file. All of it is generated from `src/data/` and `src/content/writing/` by `src/lib/markdown.ts`, so it never drifts from the HTML. `robots.txt` explicitly allows search, assistant and training crawlers.
 
 ## Credits
 

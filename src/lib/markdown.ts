@@ -4,6 +4,7 @@
  */
 import { caseStudies, type CaseStudy } from '../data/caseStudies.ts';
 import { accolades, capabilities, certification, education, experience, profile, projects, resumeSkills, type Role } from '../data/profile.ts';
+import { isoDay, longDay, postPath, readingMinutes, type WritingPost } from './posts.ts';
 
 export const SITE = 'https://naman-kumar2397.github.io';
 const featured = caseStudies.filter((c) => c.feature);
@@ -85,7 +86,34 @@ export function caseStudyMd(c: CaseStudy): string {
   return tidy(parts.filter(Boolean).join('\n\n'));
 }
 
-export function llmsTxt(): string {
+/** Root-relative links in a post body become absolute, so the Markdown works away from the site. */
+const absLinks = (md: string) => md.replace(/\]\(\/(?!\/)/g, `](${SITE}/`);
+const postLine = (p: WritingPost) => `[${p.title}](${abs(mdPath(postPath(p.slug)))}) (${isoDay(p.date)}): ${p.description}`;
+
+export function writingIndexMd(posts: WritingPost[]): string {
+  return tidy(`# Writing
+
+Notes by ${profile.name}, ${profile.role}, on running production systems.
+
+${posts.length ? list(posts.map(postLine)) : 'No posts yet.'}
+
+Web page: ${abs('/writing/')} · RSS: ${abs('/writing/rss.xml')} · Overview: ${abs('/index.md')}`);
+}
+
+export function postMd(p: WritingPost): string {
+  const related = p.related && featured.find((c) => c.id === p.related);
+  const dates = `${longDay(p.date)}${p.updated ? ` (updated ${longDay(p.updated)})` : ''}`;
+  const head = tidy(`# ${p.title}
+
+${profile.name}, ${profile.role} · ${dates} · ${readingMinutes(p.body)} min read${p.tags.length ? ` · Tags: ${p.tags.join(', ')}` : ''}
+
+> ${p.description}`);
+  const foot = tidy(`${related ? `Related case study: [${related.title}](${abs(mdPath(`/projects/${related.id}/`))})\n\n` : ''}Web page: ${abs(postPath(p.slug))} · All writing: ${abs('/writing.md')} · Author: ${profile.name} (${profile.email})`);
+  // The body is passed through untouched (apart from links): tidy() would merge blank lines in code.
+  return `${head}\n${absLinks(p.body.trim())}\n\n${foot}`;
+}
+
+export function llmsTxt(posts: WritingPost[] = []): string {
   return `# ${profile.name}
 
 > ${profile.role} in ${profile.location}, Australia, with 7+ years running AWS at scale: site reliability, observability, infrastructure as code, incident automation and AI-assisted operations. Currently Lead SRE at ${profile.current.employer}.
@@ -102,13 +130,17 @@ Every claim on this site is taken from his resume. Contact: ${profile.email} or 
 
 ${featured.map((c) => `- [${c.title}](${abs(mdPath(`/projects/${c.id}/`))}): ${c.headline}`).join('\n')}
 
-## Optional
+${posts.length ? `## Writing
 
-- [Everything in one file](${abs('/llms-full.txt')}): the overview, resume and all case studies
+${posts.map((p) => `- ${postLine(p)}`).join('\n')}
+
+` : ''}## Optional
+
+- [Everything in one file](${abs('/llms-full.txt')}): ${posts.length ? 'the overview, resume, all case studies and all posts' : 'the overview, resume and all case studies'}
 - [LinkedIn](${profile.linkedin}): professional profile
 `;
 }
 
-export function llmsFullTxt(): string {
-  return [homeMd(), resumeMd(), ...caseStudies.map(caseStudyMd)].join('\n\n---\n\n');
+export function llmsFullTxt(posts: WritingPost[] = []): string {
+  return [homeMd(), resumeMd(), ...caseStudies.map(caseStudyMd), ...posts.map(postMd)].join('\n\n---\n\n');
 }

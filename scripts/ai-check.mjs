@@ -3,12 +3,12 @@
 //   llms.txt   exists and follows llmstxt.org: one H1, a > summary, H2 sections of [name](url) links
 //              that resolve; llms-full.txt exists
 //   markdown   every sitemap page links a text/markdown alternate that exists and carries the
-//              page's title
+//              page's title; every built /writing/ page has one and is listed in llms.txt
 //   entity     the home page's Person JSON-LD has name, jobTitle, description, url, sameAs,
 //              knowsAbout, address and worksFor
 //   no-js      key facts (name, role, every case study title) are in the raw HTML
 // Usage: npm run build && npm run check:ai   (exits non-zero on any failure)
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const DIST = 'dist';
@@ -75,6 +75,17 @@ for (const path of locs) {
   const title = ((html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || [])[1] || '').replace(/<[^>]+>/g, '').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
   if (md) check(md.includes(title), 'markdown', `${href} does not contain the page title "${title}"`);
 }
+
+// writing: every built post (and the index once it lists posts) has a Markdown alternate, and
+// llms.txt links each post's Markdown. Checked from dist/ directly, not only via the sitemap.
+const writing = existsSync(join(DIST, 'writing')) ? readdirSync(join(DIST, 'writing'), { withFileTypes: true }) : [];
+const postSlugs = writing.filter((d) => d.isDirectory() && existsSync(join(DIST, 'writing', d.name, 'index.html'))).map((d) => d.name);
+for (const slug of postSlugs) {
+  check(!!read(`writing/${slug}.md`), 'writing', `/writing/${slug}/ has no /writing/${slug}.md`);
+  check(!!llms && llms.includes(`${SITE}/writing/${slug}.md`), 'writing', `llms.txt does not list /writing/${slug}.md`);
+  check((read('llms-full.txt') || '').includes((read(`writing/${slug}.md`) || '\0').split('\n')[0]), 'writing', `llms-full.txt is missing /writing/${slug}.md`);
+}
+if (postSlugs.length) check(locs.includes('/writing/') && !!read('writing.md'), 'writing', '/writing/ lists posts but is not in the sitemap or has no /writing.md');
 
 // entity: Person JSON-LD on the home page
 const home = read('index.html') || '';

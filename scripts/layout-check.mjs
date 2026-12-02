@@ -32,7 +32,12 @@ const pages = ['/', ...ride, ...readdirSync('dist/projects', { withFileTypes: tr
   .filter((d) => d.isDirectory() && existsSync(join('dist/projects', d.name, 'index.html')))
   // skip redirect stubs (meta refresh to a moved page)
   .filter((d) => !readFileSync(join('dist/projects', d.name, 'index.html'), 'utf8').includes('http-equiv="refresh"'))
-  .map((d) => `/projects/${d.name}/`)];
+  .map((d) => `/projects/${d.name}/`),
+  // The Writing index (even when empty) and every published post.
+  ...(existsSync('dist/writing/index.html') ? ['/writing/'] : []),
+  ...(existsSync('dist/writing') ? readdirSync('dist/writing', { withFileTypes: true })
+    .filter((d) => d.isDirectory() && existsSync(join('dist/writing', d.name, 'index.html')))
+    .map((d) => `/writing/${d.name}/`) : [])];
 const widths = [360, 768, 1024, 1366];
 const schemes = ['light', 'dark'];
 

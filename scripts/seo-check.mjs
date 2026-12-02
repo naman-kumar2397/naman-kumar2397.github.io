@@ -3,6 +3,8 @@
 //   absolute page URL (a noindex page that declares a canonical: an absolute URL on the site) · og:title/og:description/og:image/twitter:card present · share image exists
 //   and is 1200x630 · exactly one <h1> · <html lang> · every <img> has alt · JSON-LD parses and
 //   has @context · internal links and assets resolve.
+// Writing: each post page has BlogPosting JSON-LD (dates, author #person) and links the RSS
+//   feed; the feed exists; no draft in src/content/writing is built, listed or in the sitemap.
 // Site-wide: robots.txt points at the sitemap; sitemap URLs exist and are indexable; every
 //   indexable page is in the sitemap.
 // Usage: npm run build && npm run check:seo   (exits non-zero on any failure)
@@ -55,8 +57,10 @@ for (const { path, html } of indexable) {
   const canonical = attr((html.match(/<link[^>]+rel="canonical"[^>]*>/i) || [''])[0], 'href');
   check(canonical === SITE + path, path, `canonical "${canonical}" should be "${SITE + path}"`);
   for (const k of ['og:title', 'og:description', 'og:image', 'og:url', 'og:type', 'twitter:card']) check(!!meta(html, k), path, `missing ${k}`);
-  // og:type must match the page's structured data (Article pages are 'article').
-  if (/"@type":"Article"/.test(html)) check(meta(html, 'og:type') === 'article', path, `og:type is "${meta(html, 'og:type')}" but the page is an Article`);
+  // og:type must match the page's structured data (Article and BlogPosting pages are 'article').
+  // Top-level types only: a Blog lists its posts as nested BlogPostings.
+  const ldTypes = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => { try { return JSON.parse(m[1])['@type']; } catch { return null; } });
+  if (ldTypes.some((t) => t === 'Article' || t === 'BlogPosting')) check(meta(html, 'og:type') === 'article', path, `og:type is "${meta(html, 'og:type')}" but the page is an Article`);
   const og = meta(html, 'og:image');
   if (og) {
     const f = og.startsWith(SITE) ? fileFor(og.slice(SITE.length)) : null;
@@ -97,6 +101,32 @@ for (const loc of locs) {
 for (const p of indexable) check(locs.includes(SITE + p.path), '/sitemap.xml', `indexable page ${p.path} missing from sitemap`);
 const robots = existsSync(join(DIST, 'robots.txt')) ? readFileSync(join(DIST, 'robots.txt'), 'utf8') : '';
 check(robots.includes(`Sitemap: ${SITE}/sitemap.xml`), '/robots.txt', 'does not reference the sitemap');
+
+// Writing. Posts are /writing/<slug>/; drafts (draft: true, or no draft field) must not ship.
+const posts = indexable.filter((p) => /^\/writing\/[^/]+\/$/.test(p.path));
+for (const { path, html } of posts) {
+  const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => { try { return JSON.parse(m[1]); } catch { return {}; } });
+  const post = ld.find((x) => x['@type'] === 'BlogPosting');
+  check(!!post, path, 'no BlogPosting JSON-LD');
+  if (post) {
+    check(/^\d{4}-\d{2}-\d{2}/.test(post.datePublished ?? '') && /^\d{4}-\d{2}-\d{2}/.test(post.dateModified ?? ''), path, 'BlogPosting needs datePublished and dateModified');
+    check(post.author?.['@id'] === `${SITE}/#person`, path, 'BlogPosting author should be the site #person');
+  }
+  check(ld.some((x) => x['@type'] === 'BreadcrumbList'), path, 'no BreadcrumbList JSON-LD');
+  check(/<link[^>]+type="application\/rss\+xml"/.test(html), path, 'does not link the RSS feed');
+}
+const rss = existsSync(join(DIST, 'writing/rss.xml')) ? readFileSync(join(DIST, 'writing/rss.xml'), 'utf8') : '';
+check(rss.includes('<rss'), '/writing/rss.xml', 'missing');
+for (const { path } of posts) check(rss.includes(`<link>${SITE}${path}</link>`), '/writing/rss.xml', `${path} not in the feed`);
+const srcDir = 'src/content/writing';
+const drafts = existsSync(srcDir)
+  ? readdirSync(srcDir).filter((f) => f.endsWith('.md') && !/^draft:\s*false\s*$/m.test((readFileSync(join(srcDir, f), 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/) || [])[1] || ''))
+  : [];
+for (const f of drafts) {
+  const slug = f.replace(/\.md$/, '');
+  check(!existsSync(join(DIST, 'writing', slug)) && !existsSync(join(DIST, 'writing', `${slug}.md`)), `draft ${f}`, 'was built');
+  check(!sitemap.includes(`/writing/${slug}/`) && !rss.includes(`/writing/${slug}/`), `draft ${f}`, 'is in the sitemap or feed');
+}
 
 const score = Math.round(((checks - fails.length) / checks) * 100);
 if (fails.length) { for (const f of fails) console.log(`FAIL ${f}`); }

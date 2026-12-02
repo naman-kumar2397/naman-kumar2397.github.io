@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import { mdPath } from '../lib/markdown';
 import { sitemapPaths } from '../lib/sitemap';
+import { publishedPosts } from '../lib/writing';
 import { GOATCOUNTER, pixel } from '../lib/analytics';
 
 interface Props {
@@ -19,6 +20,10 @@ interface Props {
   /** Absolute canonical URL for a page that is not its own canonical (e.g. a noindex
       alternate of the home page). Rendered even with noindex. Defaults to the page's own URL. */
   canonical?: string;
+  /** Link the Writing RSS feed from <head> (the writing pages). */
+  feed?: boolean;
+  /** article:* Open Graph tags for a dated post (YYYY-MM-DD). */
+  article?: { published: string; modified?: string; tags?: string[] };
 }
 const {
   title,
@@ -29,13 +34,15 @@ const {
   ogImage: ogImagePath = '/og.png',
   ogImageAlt = 'Naman Kumar, Lead Site Reliability Engineer',
   canonical: canonicalProp,
+  feed = false,
+  article,
 } = Astro.props;
 const canonical = new URL(canonicalProp ?? Astro.url.pathname, Astro.site);
 const ogImage = new URL(ogImagePath, Astro.site);
 // /og/ pages are screenshot sources for share cards, not visits: never counted.
 const counted = !Astro.url.pathname.startsWith('/og/');
 // Indexable pages also have a Markdown version for AI assistants (src/lib/markdown.ts).
-const markdown = sitemapPaths().includes(Astro.url.pathname) ? new URL(mdPath(Astro.url.pathname), Astro.site) : null;
+const markdown = sitemapPaths(await publishedPosts()).includes(Astro.url.pathname) ? new URL(mdPath(Astro.url.pathname), Astro.site) : null;
 ---
 <!doctype html>
 <html lang="en-AU">
@@ -49,6 +56,7 @@ const markdown = sitemapPaths().includes(Astro.url.pathname) ? new URL(mdPath(As
     {noindex && <meta name="robots" content="noindex" />}
     {(!noindex || canonicalProp) && <link rel="canonical" href={canonical} />}
     {markdown && <link rel="alternate" type="text/markdown" href={markdown} title="Markdown version" />}
+    {feed && <link rel="alternate" type="application/rss+xml" href={new URL('/writing/rss.xml', Astro.site)} title="Naman Kumar: Writing" />}
     <meta name="author" content="Naman Kumar" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="color-scheme" content="light dark" />
@@ -64,6 +72,9 @@ const markdown = sitemapPaths().includes(Astro.url.pathname) ? new URL(mdPath(As
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={ogImageAlt} />
     <meta name="twitter:image" content={ogImage} />
+    {article && <meta property="article:published_time" content={article.published} />}
+    {article?.modified && <meta property="article:modified_time" content={article.modified} />}
+    {article?.tags?.map((t) => <meta property="article:tag" content={t} />)}
     <meta property="profile:first_name" content="Naman" />
     <meta property="profile:last_name" content="Kumar" />
     <meta name="twitter:card" content="summary_large_image" />

@@ -13,7 +13,7 @@ export const profile = {
   github: 'https://github.com/naman-kumar2397',
   linkedinLabel: 'linkedin.com/in/-namankumar',
   summary:
-    'Lead Site Reliability Engineer with 7+ years of hands-on experience designing, scaling and automating large-scale distributed systems on AWS. Currently leading a team of 10 engineers supporting 150+ AWS accounts for a major financial services client. Proven track record in cutting incident response times, consolidating observability platforms, and moving ClickOps estates to Infrastructure as Code. Now focused on AI-driven operations, including LLM-powered incident tooling and secure enterprise adoption of Claude on AWS Bedrock.',
+    'Lead Site Reliability Engineer with 7+ years of hands-on experience designing, scaling and automating large-scale distributed systems across 150+ AWS accounts at Cvent, AKQA and Latitude Financial Services. Currently leading a team of 10 engineers supporting 80+ AWS accounts for a major financial services client. Proven track record in cutting incident response times, consolidating observability platforms, and moving ClickOps estates to Infrastructure as Code. Now focused on AI-driven operations, including LLM-powered incident tooling and secure enterprise adoption of Claude on AWS Bedrock.',
   headline: 'Engineering reliable, scalable and observable systems at production scale.',
   /** Hero copy: kept short; every claim is on the resume. */
   pitch:
@@ -21,7 +21,7 @@ export const profile = {
   current: { role: 'Lead SRE', employer: 'Viable Solutions', client: 'Latitude Financial Services' },
   metrics: [
     { value: '7+', label: 'years in production engineering', context: 'Cloud automation and SRE since Jan 2019, across product, agency and consulting roles.' },
-    { value: '150+', label: 'AWS accounts supported', context: 'Infrastructure support for a financial services client, delivered by the 10-engineer team I lead.' },
+    { value: '150+', label: 'AWS accounts supported', context: 'Across my roles at Cvent, AKQA and Latitude Financial Services.' },
     { value: '~880M', label: 'log events per week migrated', context: 'Splunk to Datadog at Cvent, unifying logs, metrics and traces on one platform.' },
     { value: '50k+', label: 'concurrent users at launch', context: 'In the first 10 minutes of a Netflix game launch at AKQA, on Kubernetes clusters I designed.' },
   ],
@@ -34,7 +34,7 @@ export const profile = {
 export const capabilities: { group: string; evidence: string; key: string[] }[] = [
   { group: 'Site Reliability Engineering', evidence: 'SLI/SLO standards, zero-downtime rollouts, Sev1 automation that cut response time by 20+ minutes', key: ['SLIs/SLOs', 'Incident response', 'High availability', 'PagerDuty'] },
   { group: 'Observability', evidence: 'Two large log migrations to Datadog (~880M and 20M+ events per week); GPU monitoring for a launch', key: ['Datadog', 'Dynatrace', 'Grafana', 'Splunk'] },
-  { group: 'Cloud Architecture on AWS', evidence: '150+ AWS accounts supported; 70+ ECS clusters; Rackspace to AWS migration', key: ['ECS / Fargate', 'Lambda', 'IAM', 'Kubernetes'] },
+  { group: 'Cloud Architecture on AWS', evidence: '150+ AWS accounts supported across Cvent, AKQA and Latitude; 70+ ECS clusters; Rackspace to AWS migration', key: ['ECS / Fargate', 'Lambda', 'IAM', 'Kubernetes'] },
   { group: 'Infrastructure as Code and Platform', evidence: 'ClickOps to IaC, CloudFormation to Terraform, Octopus Deploy HA at 99.9%', key: ['Terraform', 'AWS CDK', 'CloudFormation', 'CI/CD'] },
   { group: 'Technical Leadership', evidence: 'Leads 10 engineers with a follow-the-sun 24x7 model; mentored 4 engineers', key: ['Team leadership', 'Support models', 'Change management', 'Mentoring'] },
   { group: 'AI-assisted Operations', evidence: 'Alfred, a multi-agent AI SRE live on Bedrock AgentCore; a governed Claude proxy on Bedrock', key: ['Bedrock AgentCore', 'Claude', 'MCP', 'Guardrails'] },
@@ -92,11 +92,11 @@ export const experience: Role[] = [
     client: 'Latitude Financial Services',
     terms: 'Permanent',
     period: 'Aug 2025 – Present',
-    headline: 'Leads a 10-engineer team supporting 150+ AWS accounts, 24x7',
-    scope: ['Leads a team of 10 engineers', '150+ AWS accounts', '24x7 follow-the-sun support'],
+    headline: 'Leads a 10-engineer team supporting 80+ AWS accounts, 24x7',
+    scope: ['Leads a team of 10 engineers', '80+ AWS accounts', '24x7 follow-the-sun support'],
     stack: ['AWS', 'ECS Fargate', 'Datadog', 'Dynatrace', 'ServiceNow', 'CrowdStrike', 'Terraform', 'Bedrock'],
     points: [
-      { label: 'Team leadership', text: 'Lead a team of 10 offshore engineers in India, bridging client expectations and offshore delivery for infrastructure support across 150+ AWS accounts.', top: true },
+      { label: 'Team leadership', text: 'Lead a team of 10 offshore engineers in India, bridging client expectations and offshore delivery for infrastructure support across 80+ AWS accounts.', top: true },
       { label: 'Support model', text: 'Streamlined intake for all additional workloads through ServiceNow and set up a follow-the-sun model across Melbourne and India for 24x7 support.' },
       { label: 'AI SRE (Alfred)', text: 'Designed and built a multi-agent incident investigator, now live in production on Amazon Bedrock AgentCore, orchestrating AWS DevOps Agent with Datadog, Dynatrace, Buildkite and GitHub, with dependency-graph blast radius on pull requests.', top: true },
       { label: 'Governed AI gateway', text: 'Designed and shipped an OpenAI-compatible proxy over Amazon Bedrock, live in production, so GitHub Copilot (BYOK) can use Claude and OpenAI models with a mandatory server-side guardrail, a model allow-list and per-developer keys for cost attribution.', href: '/projects/claude-bedrock-proxy/', top: true },

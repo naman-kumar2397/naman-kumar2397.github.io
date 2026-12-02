@@ -178,7 +178,7 @@ export const branches = {
     org: 'Viable Solutions (via Synechron), for Latitude Financial Services',
     period: 'Aug 2025 – Present',
     highlights: [
-      'Lead a team of 10 offshore engineers supporting 150+ AWS accounts',
+      'Lead a team of 10 offshore engineers supporting 80+ AWS accounts',
       'ServiceNow intake for all additional workloads and a follow-the-sun 24x7 support model',
       'Zero-touch ECS cluster upgrades to CIS-hardened Amazon Linux 2023 AMIs',
       'Removed ClickOps from monthly patching with Ivanti Security Controls',
@@ -353,7 +353,7 @@ export const commits: (Commit & { branch: BranchId; source?: BranchId })[] = [
   {
     branch: 'latitude', kind: 'commit', date: '',
     message: 'feat: 10-engineer team, follow-the-sun 24x7 support', milestone: true,
-    body: 'Lead a team of 10 offshore engineers in India across 150+ AWS accounts. Streamlined intake for all additional workloads through ServiceNow and set up a follow-the-sun model across Melbourne and India for 24x7 support.',
+    body: 'Lead a team of 10 offshore engineers in India across 80+ AWS accounts. Streamlined intake for all additional workloads through ServiceNow and set up a follow-the-sun model across Melbourne and India for 24x7 support.',
   },
   { branch: 'ai', kind: 'branch', message: 'Alfred: multi-agent AI SRE prototype', date: 'Mar 2026' },
   {

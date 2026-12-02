@@ -42,7 +42,7 @@ export const loopStages: LoopStage[] = [
            ['ECS upgrades', 'Automated ECS cluster upgrades to CIS-hardened Amazon Linux 2023 AMIs at Latitude.']] },
   { name: 'Operate', half: 'ops', what: 'Running the estate day to day: patching, security, incidents.',
     tools: ['AWS', 'Chef', 'Ansible', 'Ivanti', 'CrowdStrike', 'PagerDuty', 'OpsGenie'],
-    work: [['150+ AWS accounts', 'Lead a team of 10 engineers with a follow-the-sun model across Melbourne and India.'],
+    work: [['150+ AWS accounts', 'Supported across Cvent, AKQA and Latitude; now lead a team of 10 engineers with a follow-the-sun model across Melbourne and India.'],
            ['Sev1 automation', 'Co-developed incident response automation that cut time-to-respond by 20+ minutes at Cvent.'],
            ['Patching', 'Removed ClickOps from monthly patching with Ivanti Security Controls at Latitude.']] },
   { name: 'Monitor', half: 'ops', what: 'Logs, metrics and traces on one platform, and AI that reads them.',

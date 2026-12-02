@@ -122,14 +122,24 @@ const isCurrent = (label: string, i: number) => (onHome ? i === 0 : label === cu
     bar.classList.add('has-indicator');
     ind.classList.add('ready');
   };
-  // Bring a tab into view in the horizontally scrolling bar (phones), stopping on a tab boundary so
-  // the tab at the left edge is never left half-visible and too small to tap. Horizontal only.
+  // Bring a tab into view in the horizontally scrolling bar (phones). Pick a scroll position where
+  // every tab at either edge is hidden or at least MIN_TAP px visible, so none is left as a sliver
+  // too small to tap (font metrics vary, so this is measured, not assumed). Horizontal only.
+  const MIN_TAP = 28;
   const reveal = (b: HTMLElement, t: HTMLElement) => {
-    if (t.offsetLeft < b.scrollLeft) { b.scrollLeft = t.offsetLeft; return; }
-    const need = t.offsetLeft + t.offsetWidth - b.clientWidth;
-    if (need <= b.scrollLeft) return;
-    const first = [...b.querySelectorAll<HTMLElement>('.tab')].find((x) => x.offsetLeft >= need);
-    b.scrollLeft = first ? first.offsetLeft : need;
+    const all = [...b.querySelectorAll<HTMLElement>('.tab')];
+    const max = b.scrollWidth - b.clientWidth;
+    const fits = (s: number) => all.every((x) => {
+      const vis = Math.min(x.offsetLeft + x.offsetWidth - s, b.clientWidth) - Math.max(x.offsetLeft - s, 0);
+      return vis <= 0 || vis >= Math.min(MIN_TAP, x.offsetWidth);
+    });
+    const lo = Math.max(0, Math.ceil(t.offsetLeft + t.offsetWidth - b.clientWidth));
+    const hi = Math.min(max, Math.floor(t.offsetLeft));
+    if (b.scrollLeft >= lo && b.scrollLeft <= hi && fits(b.scrollLeft)) return;
+    // Nearest acceptable position to where the bar is now.
+    let best = -1;
+    for (let s = lo; s <= hi; s++) if (fits(s) && (best < 0 || Math.abs(s - b.scrollLeft) < Math.abs(best - b.scrollLeft))) best = s;
+    b.scrollLeft = best >= 0 ? best : Math.min(Math.max(b.scrollLeft, lo), hi);
   };
   // Initial placement without animation; enable transitions from the next frame on.
   place(false);

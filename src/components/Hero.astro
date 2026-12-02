@@ -38,10 +38,13 @@ import { branches } from '../data/journey';
     </div>
     <script is:inline>
       // Decide before first paint whether the portrait entrance runs (src/scripts/portrait.ts):
-      // motion allowed, no Save-Data, desktop layout. A safety timeout always reveals the photo.
+      // motion allowed, no Save-Data, desktop layout, first view of the hero in this tab.
+      // A safety timeout always reveals the photo.
       (function () {
-        var w = document.currentScript.previousElementSibling, c = navigator.connection;
-        if (!document.documentElement.classList.contains('motion') || (c && c.saveData) || !matchMedia('(min-width: 900px)').matches) return;
+        var w = document.currentScript.previousElementSibling, c = navigator.connection, d = document.documentElement;
+        // Later views in this tab skip the entrance (Base.astro reads this before first paint).
+        try { sessionStorage.setItem('hero-seen', '1'); } catch (e) {}
+        if (!d.classList.contains('motion') || d.classList.contains('hero-seen') || (c && c.saveData) || !matchMedia('(min-width: 900px)').matches) return;
         w.classList.add('fx');
         setTimeout(function () { w.classList.add('resolved'); }, 4000);
       })();
@@ -140,6 +143,17 @@ import { branches } from '../data/journey';
   :global(html.motion) .pitch { animation: hero-up var(--dur-reveal) var(--ease-out) 420ms both; }
   :global(html.motion) .ctas { animation: hero-up var(--dur-reveal) var(--ease-out) 500ms both; }
   :global(html.motion) :global(.photo) { animation: hero-photo var(--dur-hero) var(--ease-out) 300ms both; }
+  /* Repeat view in this tab (html.hero-seen, set before first paint): the content is already
+     familiar, so it is shown at once and the ambient blobs stay still. First view is unchanged. */
+  :global(html.motion.hero-seen) .ambient,
+  :global(html.motion.hero-seen) .blob,
+  :global(html.motion.hero-seen) .status,
+  :global(html.motion.hero-seen) .wi,
+  :global(html.motion.hero-seen) .role,
+  :global(html.motion.hero-seen) .lead,
+  :global(html.motion.hero-seen) .pitch,
+  :global(html.motion.hero-seen) .ctas,
+  :global(html.motion.hero-seen .photo) { animation: none; }
 
   @keyframes hero-up {
     from { opacity: 0; transform: translateY(12px); filter: blur(4px); }

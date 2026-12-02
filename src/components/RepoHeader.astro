@@ -38,8 +38,8 @@ const isCurrent = (label: string, i: number) => (onHome ? i === 0 : label === cu
     <span class="pill">Public</span>
     <span class="sp"></span>
     <nav class="actions" aria-label="Quick links">
-      <a class="btn" href="/resume.pdf" download="Naman_Kumar_Resume.pdf">Resume (PDF)</a>
-      <a class="btn" href={profile.linkedin} rel="noopener">LinkedIn</a>
+      <a class="btn btn-lg" href="/resume.pdf" download="Naman_Kumar_Resume.pdf">Resume (PDF)</a>
+      <a class="btn btn-lg" href={profile.linkedin} rel="noopener">LinkedIn</a>
     </nav>
   </div>
 </header>
@@ -93,7 +93,8 @@ const isCurrent = (label: string, i: number) => (onHome ? i === 0 : label === cu
     pointer-events: none;
   }
   .indicator.ready { opacity: 1; }
-  .indicator.animate { transition: transform var(--dur-normal) var(--ease-in-out); }
+  /* Rubber band: the indicator overshoots slightly and settles on the new tab. */
+  .indicator.animate { transition: transform var(--dur-normal) var(--ease-spring); }
   .tabs-in.has-indicator .tab[aria-current] { border-bottom-color: transparent; }
   .tabs-in.has-indicator .tab[aria-current]:hover { border-bottom-color: transparent; }
   .count { background: var(--border-muted); border-radius: 2em; padding: 0 6px; font-size: 12px; font-weight: 500; line-height: 18px; }

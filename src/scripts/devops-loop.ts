@@ -19,6 +19,9 @@ const T0 = Math.PI / 2;
 const GAP = 0.5; // keep stages clear of the crossing
 const N = 1700;
 
+// The card settles with the site's one overshoot curve (--ease-spring in global.css).
+const SPRING = getComputedStyle(document.documentElement).getPropertyValue('--ease-spring').trim() || 'cubic-bezier(.34,1.36,.64,1)';
+
 export function initDevOpsLoop(root: HTMLElement) {
   const canvas = root.querySelector<HTMLCanvasElement>('#dl-canvas');
   const loopEl = root.querySelector<HTMLElement>('#dl-loop');
@@ -198,7 +201,7 @@ export function initDevOpsLoop(root: HTMLElement) {
       place(card, next);
       burst(next, 36, true);
       await card.animate([{ transform: orbTransform(card, next), opacity: 0 }, { transform: 'none', opacity: 1 }],
-        { duration: 580, easing: 'cubic-bezier(.16,1,.3,1)' }).finished.catch(() => {});
+        { duration: 580, easing: SPRING }).finished.catch(() => {});
     }
     busy = false;
   }

@@ -37,7 +37,9 @@ const fileFor = (path) => {
   return [p, join(p, 'index.html'), p + '.html'].find((x) => existsSync(x) && statSync(x).isFile());
 };
 
-const pages = walk(DIST).map((file) => ({ file, path: urlPath(file), html: readFileSync(file, 'utf8') }));
+// Search-engine ownership files (e.g. Google's /google<hex>.html) are plain text, not pages.
+const isVerification = (path) => /^\/google[0-9a-f]+\.html$/.test(path);
+const pages = walk(DIST).map((file) => ({ file, path: urlPath(file), html: readFileSync(file, 'utf8') })).filter((p) => !isVerification(p.path));
 const isRedirect = (h) => /http-equiv="refresh"/i.test(h);
 const isNoindex = (h) => /<meta[^>]+name="robots"[^>]+content="[^"]*noindex/i.test(h);
 const indexable = pages.filter((p) => !isRedirect(p.html) && !isNoindex(p.html) && !p.path.startsWith('/og/') && p.path !== '/404.html');

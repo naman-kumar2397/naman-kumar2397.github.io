@@ -187,144 +187,6 @@ export const caseStudies: CaseStudy[] = [
     orb: { state: 'connecting', colour: 'teal' },
   },
   {
-    id: 'netflix-game-launch',
-    feature: {
-      role: 'SRE lead',
-      facts: [
-        { label: 'Game', value: 'Up to six players impersonate each other with AI face and voice swapping' },
-        { label: 'Launch', value: '50k+ concurrent users in the first 10 minutes' },
-        { label: 'Platform', value: 'Kubernetes with GPU workloads, monitored in Grafana (NVIDIA DCGM)' },
-      ],
-      media: {
-        file: 'netflix-its-whats-inside.png',
-        alt: 'A node-based AI workflow that animates a source portrait to follow the expressions of a driving video, with the movement input and the generated output side by side.',
-        credit: 'AKQA',
-        href: 'https://www.akqa.com/work/netflix/its-whats-inside-the-game/',
-        caption: 'From AKQA\'s write-up: a face (right) animated to follow a movement input (left).',
-      },
-      publicLink: { label: 'See the project on AKQA.com', href: 'https://www.akqa.com/work/netflix/its-whats-inside-the-game/' },
-      diagram: {
-        caption: 'Simplified platform view.',
-        columns: [
-          { title: 'Traffic', nodes: [{ label: 'Players', detail: 'Launch-day demand' }] },
-          { title: 'Platform', nodes: [{ label: 'Kubernetes clusters', detail: 'Designed for launch scale' }, { label: 'GPU workloads', detail: 'AI face transformation' }] },
-          { title: 'Observe', nodes: [{ label: 'NVIDIA DCGM', detail: 'GPU metrics' }, { label: 'Grafana', detail: 'Dashboards' }] },
-        ],
-      },
-      contributions: [
-        'Led SRE for the launch.',
-        'Designed the Kubernetes clusters that scaled to 50k+ concurrent users in the first 10 minutes.',
-        'Included Grafana monitoring of NVIDIA DCGM GPU metrics.',
-      ],
-      // TODO: trade-offs (scaling approach, capacity planning, cost vs headroom) — needs first-hand detail.
-      confidentiality: 'Infrastructure is described at a high level; capacity figures beyond the public launch number are omitted.',
-    },
-    title: "It's What's Inside: The Game",
-    context: 'AKQA · for Netflix',
-    status: 'Shipped',
-    headline: '50k+ concurrent users in the first 10 minutes',
-    overview:
-      "A Netflix game where up to six players impersonate each other using AI face and voice swapping. I led SRE for its launch, including the Kubernetes platform it ran on.",
-    problem:
-      'A public launch concentrates traffic into the first minutes, and the AI workload depends on GPUs, so the platform had to scale fast and GPU health had to be visible.',
-    architecture: {
-      caption: 'High-level view of the platform and its monitoring.',
-      steps: [
-        { label: 'Players', detail: 'Launch traffic' },
-        { label: 'Kubernetes clusters', detail: 'Designed to scale for launch' },
-        { label: 'GPU workloads', detail: 'AI face transformation' },
-        { label: 'Grafana', detail: 'NVIDIA DCGM GPU metrics' },
-      ],
-    },
-    implementation: [
-      'Led SRE for the launch.',
-      'Designed the Kubernetes clusters for launch-day scale.',
-      'Set up Grafana monitoring of NVIDIA DCGM GPU metrics.',
-    ],
-    decisions: [
-      'Kubernetes as the platform for the GPU-backed game workloads.',
-      'GPU health tracked through NVIDIA DCGM metrics in Grafana.',
-    ],
-    reliability: ['GPU metrics (NVIDIA DCGM) monitored in Grafana.'],
-    outcomes: ['Clusters scaled to 50k+ concurrent users in the first 10 minutes of launch.'],
-    // TODO: decisions/trade-offs and lessons learned not on the resume.
-    stack: ['Kubernetes', 'GPU', 'Grafana', 'NVIDIA DCGM'],
-    branch: 'netflix',
-  },
-  {
-    id: 'observability-migrations',
-    feature: {
-      role: 'Migrated at Cvent and at Latitude',
-      visual: {
-        kind: 'log-stream',
-        sink: 'Datadog',
-        sources: [
-          { label: 'Splunk', org: 'Cvent', perWeek: 880_000_000, display: '~880M a week' },
-          { label: 'Sumo Logic', org: 'Latitude', perWeek: 20_000_000, display: '20M+ a week' },
-        ],
-      },
-      facts: [
-        { label: 'Cvent', value: '~880M log events per week, Splunk to Datadog (completed)' },
-        { label: 'Latitude', value: '20M+ log events per week, Sumo Logic to Datadog (completed)' },
-        { label: 'Standards', value: 'SLI/SLO and instrumentation standards for Java microservices' },
-        { label: 'Also', value: "Moved a newly acquired company to Datadog (10+ dashboards)" },
-      ],
-      diagram: {
-        caption: 'Generalised before-and-after for both migrations.',
-        columns: [
-          { title: 'Sources', nodes: [{ label: 'Microservices', detail: 'Java services and more' }, { label: 'Business systems', detail: 'Including payment logs' }] },
-          { title: 'Before', nodes: [{ label: 'Splunk', detail: 'Cvent' }, { label: 'Sumo Logic', detail: 'Latitude' }] },
-          { title: 'Ingest', nodes: [{ label: 'Datadog log pipelines', detail: 'Grok parsing' }] },
-          { title: 'Operate', nodes: [{ label: 'Logs, metrics, traces', detail: 'One platform' }, { label: 'Monitors and dashboards', detail: 'SLIs/SLOs' }] },
-        ],
-      },
-      contributions: [
-        'Cvent: migrated ~880M log events per week from Splunk to Datadog.',
-        'Cvent: owned SLI/SLO and custom instrumentation standards for Java microservices.',
-        "Cvent: led a newly acquired company's move to Datadog (10+ dashboards).",
-        'Latitude: migrated 20M+ log events per week from Sumo Logic to Datadog, including Grok parsing pipelines and detection monitors.',
-      ],
-      // TODO: trade-offs (cutover strategy, dual-running, cost, retention) — needs first-hand detail.
-      confidentiality: 'Pipelines and monitors are described by purpose only; log content and client system names are omitted.',
-    },
-    title: 'Large-scale observability migrations',
-    context: 'Cvent (Splunk to Datadog) · Latitude (Sumo Logic to Datadog)',
-    status: 'Shipped',
-    headline: '~880M and 20M+ log events per week moved to Datadog',
-    overview:
-      'Two log platform migrations to Datadog, both completed: one at Cvent, and one at Latitude Financial Services (client, via Viable Solutions and Synechron).',
-    problem:
-      'Logs, metrics and traces split across platforms make incidents slower to diagnose. Both migrations consolidate them for single-pane dashboards.',
-    architecture: {
-      caption: 'Before and after, simplified.',
-      steps: [
-        { label: 'Services and payment systems', detail: 'Log producers' },
-        { label: 'Splunk / Sumo Logic', detail: 'Previous log platforms' },
-        { label: 'Datadog pipelines', detail: 'Grok parsing for payment logs' },
-        { label: 'Datadog', detail: 'Logs, metrics and traces; monitors and dashboards' },
-      ],
-    },
-    implementation: [
-      'Cvent: migrated ~880M log events per week from Splunk to Datadog, unifying logs, metrics and traces on one platform.',
-      "Cvent: owned SLI/SLO and custom instrumentation standards for Java microservices, and led a newly acquired company's move to Datadog (10+ dashboards).",
-      'Latitude: migrated 20M+ log events per week from Sumo Logic to Datadog, with Grok parsing pipelines for payment logs.',
-    ],
-    decisions: [
-      'One platform for logs, metrics and traces instead of separate tools.',
-      'Parse at ingest with Grok pipelines, so payment logs arrive as structured fields.',
-      'Standards alongside the move: SLI/SLO and instrumentation standards for Java microservices (Cvent).',
-    ],
-    reliability: ['Detection monitors for anomalies in payment transaction flows (Latitude).'],
-    outcomes: [
-      'Cvent: logs, metrics and traces on one platform.',
-      'Latitude: migration complete; 20M+ log events per week now on Datadog.',
-    ],
-    // TODO: measured effect at Latitude (e.g. MTTR before/after) when available.
-    // TODO: decisions/trade-offs (cutover strategy, cost) and lessons learned not on the resume.
-    stack: ['Datadog', 'Splunk', 'Sumo Logic', 'Grok parsing', 'SLIs/SLOs'],
-    branch: 'cvent',
-  },
-  {
     id: 'claude-bedrock-proxy',
     feature: {
       role: 'Designed and built it, from security assessment to production',
@@ -429,5 +291,143 @@ export const caseStudies: CaseStudy[] = [
     stack: ['Amazon Bedrock', 'Bedrock Guardrails', 'API Gateway', 'AWS Lambda (Python)', 'Terraform', 'AWS KMS', 'Datadog', 'Buildkite', 'GitHub Copilot'],
     branch: 'bedrock',
     orb: { state: 'connecting', colour: 'orange' },
+  },
+  {
+    id: 'observability-migrations',
+    feature: {
+      role: 'Migrated at Cvent and at Latitude',
+      visual: {
+        kind: 'log-stream',
+        sink: 'Datadog',
+        sources: [
+          { label: 'Splunk', org: 'Cvent', perWeek: 880_000_000, display: '~880M a week' },
+          { label: 'Sumo Logic', org: 'Latitude', perWeek: 20_000_000, display: '20M+ a week' },
+        ],
+      },
+      facts: [
+        { label: 'Cvent', value: '~880M log events per week, Splunk to Datadog (completed)' },
+        { label: 'Latitude', value: '20M+ log events per week, Sumo Logic to Datadog (completed)' },
+        { label: 'Standards', value: 'SLI/SLO and instrumentation standards for Java microservices' },
+        { label: 'Also', value: "Moved a newly acquired company to Datadog (10+ dashboards)" },
+      ],
+      diagram: {
+        caption: 'Generalised before-and-after for both migrations.',
+        columns: [
+          { title: 'Sources', nodes: [{ label: 'Microservices', detail: 'Java services and more' }, { label: 'Business systems', detail: 'Including payment logs' }] },
+          { title: 'Before', nodes: [{ label: 'Splunk', detail: 'Cvent' }, { label: 'Sumo Logic', detail: 'Latitude' }] },
+          { title: 'Ingest', nodes: [{ label: 'Datadog log pipelines', detail: 'Grok parsing' }] },
+          { title: 'Operate', nodes: [{ label: 'Logs, metrics, traces', detail: 'One platform' }, { label: 'Monitors and dashboards', detail: 'SLIs/SLOs' }] },
+        ],
+      },
+      contributions: [
+        'Cvent: migrated ~880M log events per week from Splunk to Datadog.',
+        'Cvent: owned SLI/SLO and custom instrumentation standards for Java microservices.',
+        "Cvent: led a newly acquired company's move to Datadog (10+ dashboards).",
+        'Latitude: migrated 20M+ log events per week from Sumo Logic to Datadog, including Grok parsing pipelines and detection monitors.',
+      ],
+      // TODO: trade-offs (cutover strategy, dual-running, cost, retention) — needs first-hand detail.
+      confidentiality: 'Pipelines and monitors are described by purpose only; log content and client system names are omitted.',
+    },
+    title: 'Large-scale observability migrations',
+    context: 'Cvent (Splunk to Datadog) · Latitude (Sumo Logic to Datadog)',
+    status: 'Shipped',
+    headline: '~880M and 20M+ log events per week moved to Datadog',
+    overview:
+      'Two log platform migrations to Datadog, both completed: one at Cvent, and one at Latitude Financial Services (client, via Viable Solutions and Synechron).',
+    problem:
+      'Logs, metrics and traces split across platforms make incidents slower to diagnose. Both migrations consolidate them for single-pane dashboards.',
+    architecture: {
+      caption: 'Before and after, simplified.',
+      steps: [
+        { label: 'Services and payment systems', detail: 'Log producers' },
+        { label: 'Splunk / Sumo Logic', detail: 'Previous log platforms' },
+        { label: 'Datadog pipelines', detail: 'Grok parsing for payment logs' },
+        { label: 'Datadog', detail: 'Logs, metrics and traces; monitors and dashboards' },
+      ],
+    },
+    implementation: [
+      'Cvent: migrated ~880M log events per week from Splunk to Datadog, unifying logs, metrics and traces on one platform.',
+      "Cvent: owned SLI/SLO and custom instrumentation standards for Java microservices, and led a newly acquired company's move to Datadog (10+ dashboards).",
+      'Latitude: migrated 20M+ log events per week from Sumo Logic to Datadog, with Grok parsing pipelines for payment logs.',
+    ],
+    decisions: [
+      'One platform for logs, metrics and traces instead of separate tools.',
+      'Parse at ingest with Grok pipelines, so payment logs arrive as structured fields.',
+      'Standards alongside the move: SLI/SLO and instrumentation standards for Java microservices (Cvent).',
+    ],
+    reliability: ['Detection monitors for anomalies in payment transaction flows (Latitude).'],
+    outcomes: [
+      'Cvent: logs, metrics and traces on one platform.',
+      'Latitude: migration complete; 20M+ log events per week now on Datadog.',
+    ],
+    // TODO: measured effect at Latitude (e.g. MTTR before/after) when available.
+    // TODO: decisions/trade-offs (cutover strategy, cost) and lessons learned not on the resume.
+    stack: ['Datadog', 'Splunk', 'Sumo Logic', 'Grok parsing', 'SLIs/SLOs'],
+    branch: 'cvent',
+  },
+  {
+    id: 'netflix-game-launch',
+    feature: {
+      role: 'SRE lead',
+      facts: [
+        { label: 'Game', value: 'Up to six players impersonate each other with AI face and voice swapping' },
+        { label: 'Launch', value: '50k+ concurrent users in the first 10 minutes' },
+        { label: 'Platform', value: 'Kubernetes with GPU workloads, monitored in Grafana (NVIDIA DCGM)' },
+      ],
+      media: {
+        file: 'netflix-its-whats-inside.png',
+        alt: 'A node-based AI workflow that animates a source portrait to follow the expressions of a driving video, with the movement input and the generated output side by side.',
+        credit: 'AKQA',
+        href: 'https://www.akqa.com/work/netflix/its-whats-inside-the-game/',
+        caption: 'From AKQA\'s write-up: a face (right) animated to follow a movement input (left).',
+      },
+      publicLink: { label: 'See the project on AKQA.com', href: 'https://www.akqa.com/work/netflix/its-whats-inside-the-game/' },
+      diagram: {
+        caption: 'Simplified platform view.',
+        columns: [
+          { title: 'Traffic', nodes: [{ label: 'Players', detail: 'Launch-day demand' }] },
+          { title: 'Platform', nodes: [{ label: 'Kubernetes clusters', detail: 'Designed for launch scale' }, { label: 'GPU workloads', detail: 'AI face transformation' }] },
+          { title: 'Observe', nodes: [{ label: 'NVIDIA DCGM', detail: 'GPU metrics' }, { label: 'Grafana', detail: 'Dashboards' }] },
+        ],
+      },
+      contributions: [
+        'Led SRE for the launch.',
+        'Designed the Kubernetes clusters that scaled to 50k+ concurrent users in the first 10 minutes.',
+        'Included Grafana monitoring of NVIDIA DCGM GPU metrics.',
+      ],
+      // TODO: trade-offs (scaling approach, capacity planning, cost vs headroom) — needs first-hand detail.
+      confidentiality: 'Infrastructure is described at a high level; capacity figures beyond the public launch number are omitted.',
+    },
+    title: "It's What's Inside: The Game",
+    context: 'AKQA · for Netflix',
+    status: 'Shipped',
+    headline: '50k+ concurrent users in the first 10 minutes',
+    overview:
+      "A Netflix game where up to six players impersonate each other using AI face and voice swapping. I led SRE for its launch, including the Kubernetes platform it ran on.",
+    problem:
+      'A public launch concentrates traffic into the first minutes, and the AI workload depends on GPUs, so the platform had to scale fast and GPU health had to be visible.',
+    architecture: {
+      caption: 'High-level view of the platform and its monitoring.',
+      steps: [
+        { label: 'Players', detail: 'Launch traffic' },
+        { label: 'Kubernetes clusters', detail: 'Designed to scale for launch' },
+        { label: 'GPU workloads', detail: 'AI face transformation' },
+        { label: 'Grafana', detail: 'NVIDIA DCGM GPU metrics' },
+      ],
+    },
+    implementation: [
+      'Led SRE for the launch.',
+      'Designed the Kubernetes clusters for launch-day scale.',
+      'Set up Grafana monitoring of NVIDIA DCGM GPU metrics.',
+    ],
+    decisions: [
+      'Kubernetes as the platform for the GPU-backed game workloads.',
+      'GPU health tracked through NVIDIA DCGM metrics in Grafana.',
+    ],
+    reliability: ['GPU metrics (NVIDIA DCGM) monitored in Grafana.'],
+    outcomes: ['Clusters scaled to 50k+ concurrent users in the first 10 minutes of launch.'],
+    // TODO: decisions/trade-offs and lessons learned not on the resume.
+    stack: ['Kubernetes', 'GPU', 'Grafana', 'NVIDIA DCGM'],
+    branch: 'netflix',
   },
 ];

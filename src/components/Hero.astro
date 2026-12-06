@@ -15,18 +15,16 @@ if (!featured?.feature) throw new Error(`Hero: case study "${featuredId}" is mis
   <div class="ambient" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="glow"></span></div>
   <div class="container hero-in">
     <div class="copy">
+      <h1 id="hero-name">{profile.name.split(' ').map((w, i) => (<>{i > 0 && ' '}<span class="w"><span class="wi" style={`--i:${i}`}>{w}</span></span></>))}</h1>
+      <p class="role">{profile.role} <span class="muted loc"><span class="dot" aria-hidden="true">· </span>{profile.years} years · {profile.location}</span></p>
       <p class="status">
         <span class="ref"><span class="live" aria-hidden="true"></span>HEAD -&gt; {branches.latitude.name}</span>
         <span class="muted">{profile.current.role} at {profile.current.employer}, for client {profile.current.client}</span>
       </p>
-      <h1 id="hero-name">{profile.name.split(' ').map((w, i) => (<>{i > 0 && ' '}<span class="w"><span class="wi" style={`--i:${i}`}>{w}</span></span></>))}</h1>
-      <p class="role">{profile.role} <span class="muted loc"><span class="dot" aria-hidden="true">· </span>{profile.location}</span></p>
-      <p class="lead">{profile.headline}</p>
       <p class="pitch">{profile.pitch}</p>
       <div class="ctas">
         <a class="btn btn-lg btn-primary" data-pointer href="/resume.pdf" download="Naman_Kumar_Resume.pdf">Download resume (PDF)</a>
-        <a class="btn btn-lg" href="#projects">Explore recent projects</a>
-        <a class="btn btn-lg" href="#contact">Contact me</a>
+        <a class="btn btn-lg" href={`mailto:${profile.email}`}>Email me</a>
       </div>
       <p class="feat">
         <a class="feat-link" href={`/projects/${featured.id}/`} data-track-from="hero">
@@ -51,16 +49,15 @@ if (!featured?.feature) throw new Error(`Hero: case study "${featuredId}" is mis
     <canvas class="portrait-fx" aria-hidden="true"></canvas>
     </div>
     <script is:inline>
-      // Decide before first paint whether the portrait entrance runs (src/scripts/portrait.ts):
+      // Decide before first paint whether the portrait ring runs (src/scripts/portrait.ts):
       // motion allowed, no Save-Data, desktop layout, first view of the hero in this tab.
-      // A safety timeout always reveals the photo.
+      // The photo itself is never hidden; the ring only draws outside it.
       (function () {
         var w = document.currentScript.previousElementSibling, c = navigator.connection, d = document.documentElement;
         // Later views in this tab skip the entrance (Base.astro reads this before first paint).
         try { sessionStorage.setItem('hero-seen', '1'); } catch (e) {}
         if (!d.classList.contains('motion') || d.classList.contains('hero-seen') || (c && c.saveData) || !matchMedia('(min-width: 900px)').matches) return;
         w.classList.add('fx');
-        setTimeout(function () { w.classList.add('resolved'); }, 4000);
       })();
     </script>
   </div>
@@ -71,7 +68,9 @@ if (!featured?.feature) throw new Error(`Hero: case study "${featuredId}" is mis
   .hero-in { position: relative; z-index: 1; }
   .hero-in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding-top: 24px; padding-bottom: 36px; }
   .copy { min-width: 0; }
-  .status { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 16px; font-size: 13px; }
+  .status { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 12px 0 0; font-size: 13px; }
+  /* Phones and tablets: the status line drops below the buttons so the resume button is on the first screen. */
+  @media (max-width: 899px) { .copy { display: flex; flex-direction: column; } .status { order: 1; margin-top: 14px; } .feat { order: 2; } }
   .ref {
     display: inline-flex; align-items: center; gap: 6px;
     font: 500 12px/20px var(--mono); color: #fff; background: #0969da;
@@ -87,7 +86,6 @@ if (!featured?.feature) throw new Error(`Hero: case study "${featuredId}" is mis
   .role { font-size: clamp(17px, 4.4vw, 20px); font-weight: 600; margin: 10px 0 0; color: var(--accent); }
   .role .muted { font-weight: 400; }
   @media (max-width: 559px) { .loc { display: block; font-size: 16px; margin-top: 2px; } .dot { display: none; } }
-  .lead { font-size: clamp(20px, 5vw, 26px); line-height: 1.3; letter-spacing: -0.01em; font-weight: 500; margin: 20px 0 0; max-width: 36ch; text-wrap: balance; }
   .pitch { font-size: 16px; color: var(--muted); margin: 12px 0 0; max-width: 62ch; }
   .ctas { display: grid; gap: 8px; margin-top: 24px; }
   /* Featured case study: a quiet pill under the CTAs; wraps onto two lines on narrow phones. */
@@ -120,16 +118,15 @@ if (!featured?.feature) throw new Error(`Hero: case study "${featuredId}" is mis
     .hero-in { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 48px; padding-top: 56px; padding-bottom: 56px; }
     .photo-wrap { grid-row: auto; grid-column: 2; }
     :global(.photo) { width: 216px; height: 216px; }
-    /* Portrait entrance (src/scripts/portrait.ts): the canvas is larger than the photo to hold
-       the orbiting ring, centred on it; the real photo fades in when the pixels have formed it. */
+    /* Portrait ring (src/scripts/portrait.ts): the canvas is larger than the photo to hold the
+       orbiting ring, centred on it. The photo is sharp from the first frame. */
     .portrait-fx {
       display: block; position: absolute; left: 50%; top: 50%; width: 258px; height: 258px;
       transform: translate(-50%, -50%); pointer-events: none; opacity: 0;
       transition: opacity var(--dur-fast) var(--ease-standard);
     }
     .portrait-fx:global(.on) { opacity: 1; }
-    :global(html.motion) .photo-wrap:global(.fx) :global(.photo) { animation: none; opacity: 0; transition: opacity 500ms var(--ease-standard); }
-    :global(html.motion) .photo-wrap:global(.fx.resolved) :global(.photo) { opacity: 1; }
+    :global(html.motion) .photo-wrap:global(.fx) :global(.photo) { animation: none; }
   }
 
   /* Ambient layer: decorative, behind content. */
@@ -168,11 +165,10 @@ if (!featured?.feature) throw new Error(`Hero: case study "${featuredId}" is mis
   :global(html.motion) .hero.in-view .blob { animation-play-state: running; }
   :global(html.motion) .ambient { animation: hero-in var(--dur-hero) var(--ease-out) both; }
 
-  :global(html.motion) .status { animation: hero-up var(--dur-reveal) var(--ease-out) 80ms both; }
   :global(html.motion) .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .12em; margin-bottom: -.12em; }
   :global(html.motion) .wi { display: inline-block; animation: word-up var(--dur-hero) var(--ease-out) calc(160ms + var(--i, 0) * 60ms) both; }
   :global(html.motion) .role { animation: hero-up var(--dur-reveal) var(--ease-out) 260ms both; }
-  :global(html.motion) .lead { animation: hero-up var(--dur-reveal) var(--ease-out) 340ms both; }
+  :global(html.motion) .status { animation: hero-up var(--dur-reveal) var(--ease-out) 340ms both; }
   :global(html.motion) .pitch { animation: hero-up var(--dur-reveal) var(--ease-out) 420ms both; }
   :global(html.motion) .ctas { animation: hero-up var(--dur-reveal) var(--ease-out) 500ms both; }
   :global(html.motion) .feat { animation: hero-up var(--dur-reveal) var(--ease-out) 560ms both; }
@@ -184,11 +180,16 @@ if (!featured?.feature) throw new Error(`Hero: case study "${featuredId}" is mis
   :global(html.motion.hero-seen) .status,
   :global(html.motion.hero-seen) .wi,
   :global(html.motion.hero-seen) .role,
-  :global(html.motion.hero-seen) .lead,
   :global(html.motion.hero-seen) .pitch,
   :global(html.motion.hero-seen) .ctas,
   :global(html.motion.hero-seen) .feat,
   :global(html.motion.hero-seen .photo) { animation: none; }
+
+  /* Print: the entrance is for screens; paper gets the settled hero even mid-entrance. */
+  @media print {
+    :global(html.motion) .hero *, :global(html.motion) .hero :global(.photo) { animation: none !important; }
+    .portrait-fx { display: none; }
+  }
 
   @keyframes hero-up {
     from { opacity: 0; transform: translateY(12px); filter: blur(4px); }

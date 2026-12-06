@@ -218,6 +218,17 @@ html.motion [data-reveal='mask'] .mw { display: inline-block; overflow: hidden; 
 html.motion [data-reveal='mask'] .mwi { display: inline-block; translate: 0 105%; transition: translate var(--dur-reveal) var(--ease-out) calc(var(--i, 0) * 60ms); }
 html.motion [data-reveal='mask'].is-in > * { opacity: 1; }
 html.motion [data-reveal='mask'].is-in .mwi { translate: none; }
+/* Print and save-as-PDF: show every section, revealed or not. Content below the fold never
+   scrolled into view, so without this it would print blank. */
+@media print {
+  html.motion [data-reveal],
+  html.motion [data-reveal='mask'] > :not(h2) { opacity: 1; translate: none; scale: none; filter: none; }
+  html.motion [data-reveal='mask'] .mwi { translate: none; }
+  /* No fade-in on the way to paper; components that add their own transitions included. */
+  html.motion [data-reveal],
+  html.motion [data-reveal] > *,
+  html.motion [data-reveal] .mwi { transition: none !important; }
+}
 
 /* Smooth <details> open/close where supported (Chromium 131+); others snap. */
 :root { interpolate-size: allow-keywords; }

@@ -33,10 +33,10 @@ const colour = (id: string) => `var(--c-${(branches as Record<string, Branch>)[i
 
   <ol class="roles" id="exp-roles">
     {experience.map((r, i) => {
-      // Three headline points stay visible; the rest (other highlights first) sit behind "More detail".
+      // The two strongest points stay visible; the rest (other highlights first) sit behind "More detail".
       const ranked = [...r.points.filter((p) => p.top), ...r.points.filter((p) => !p.top)];
-      const top = ranked.slice(0, 3);
-      const more = ranked.slice(3);
+      const top = ranked.slice(0, 2);
+      const more = ranked.slice(2);
       const current = r.period.includes('Present');
       return (
         <li class="role" style={`--c:${colour(r.branch)}`}>

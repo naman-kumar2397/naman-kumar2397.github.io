@@ -6,13 +6,6 @@
 //   target     an interactive element is smaller than 24x24px (WCAG 2.5.8)
 //   align      a connector line (::after) and its arrowhead (::before) are off-centre (> 0.5px)
 //   overflow   the page scrolls horizontally
-// A motion-on pass for the git universe homepage (/home-alternate/): desktop with WebGL
-// (SwiftShader) at 1366x768 and 1440x900, phone canvas at 390x844, both schemes:
-//   universe   wrong mode, the opening never ending, not exactly 7 stop headings, the name, fact
-//              row or resume button outside the first viewport or not fully shown at rest, the
-//              readout not naming the stop in view, a stop's caption not shown at its stop, a
-//              caption overlapping another (at each stop and mid-flight), (desktop) a WebGL scene
-//              that does not animate, horizontal overflow, CLS >= 0.05 over load and a full scroll
 // Then a second pass with motion on (WebGL through SwiftShader) for pages with a 3D architecture
 // diagram (.arch3d), once its view is ready:
 //   arch3d     labels overlap each other or leave the stage, the toggle is under 24px, the
@@ -27,8 +20,7 @@ import { join } from 'node:path';
 
 const args = process.argv.slice(2);
 const urlArg = args.includes('--url') ? args[args.indexOf('--url') + 1] : null;
-const ride = existsSync('dist/home-alternate/index.html') ? ['/home-alternate/'] : [];
-const pages = ['/', ...ride, ...readdirSync('dist/projects', { withFileTypes: true })
+const pages = ['/', ...['/journey/', '/lab/devops-loop/'].filter((p) => existsSync(join('dist', p, 'index.html'))), ...readdirSync('dist/projects', { withFileTypes: true })
   .filter((d) => d.isDirectory() && existsSync(join('dist/projects', d.name, 'index.html')))
   // skip redirect stubs (meta refresh to a moved page)
   .filter((d) => !readFileSync(join('dist/projects', d.name, 'index.html'), 'utf8').includes('http-equiv="refresh"'))
@@ -286,90 +278,10 @@ for (const path of pages3d) for (const w of [900, 1366]) {
   });
 }
 await noGl.close();
-// Motion-on pass for the git universe homepage (/home-alternate/): desktop with WebGL (SwiftShader)
-// at 1366x768 and 1440x900, and the phone canvas at 390x844, both schemes.
-const capOverlaps = () => {
-  const caps = [...document.querySelectorAll('.u-cap-in')].filter((el) => {
-    const cs = getComputedStyle(el); const r = el.getBoundingClientRect();
-    return cs.visibility !== 'hidden' && Number(cs.opacity) > 0.05 && r.bottom > 0 && r.top < innerHeight;
-  }).map((el) => [el.closest('.u-stop').id, el.getBoundingClientRect()]);
-  const out = [];
-  for (let i = 0; i < caps.length; i++) for (let j = i + 1; j < caps.length; j++) {
-    const [a, ra] = caps[i], [b, rb] = caps[j];
-    if (Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left) > 0.5 && Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top) > 0.5) out.push(`caption ${a} overlaps caption ${b}`);
-  }
-  return out;
-};
-if (ride.length) {
-  const ub = await launch3d();
-  for (const [w, h] of [[1366, 768], [1440, 900], [390, 844]]) for (const scheme of schemes) {
-    const ctx = await ub.newContext({ viewport: { width: w, height: h }, colorScheme: scheme });
-    await ctx.addInitScript(watchShifts);
-    const page = await ctx.newPage();
-    const report = (msg) => {
-      const key = `/home-alternate/ universe: ${msg}`;
-      findings.set(key, [...(findings.get(key) || []), `${w}x${h}${scheme === 'dark' ? 'd' : ''}`]);
-    };
-    await page.goto(`${base}/home-alternate/`, { waitUntil: 'networkidle' });
-    const want = w >= 900 ? 'gl' : 'flat';
-    const mode = await page.evaluate(() => document.documentElement.dataset.u);
-    if (mode !== want) report(`mode is ${mode} (want ${want})`);
-    if (want === 'gl') {
-      // The opening plays once and ends at rest by itself.
-      const rested = await page.waitForFunction(() => document.querySelector('.u-hero').dataset.phase === 'rest', null, { timeout: 15000 }).then(() => true, () => false);
-      if (!rested) report('the opening never reached its end state');
-      await page.waitForTimeout(2200);
-    } else await page.waitForTimeout(600);
-    const first = await page.evaluate(() => {
-      const box = (sel) => { const el = document.querySelector(sel); const r = el.getBoundingClientRect(); return { bottom: r.bottom, o: Number(getComputedStyle(el).opacity) }; };
-      return { facts: box('.u-hero .facts'), resume: box('.u-hero .btn-primary'), h1: box('.u-hero h1'), h2: document.querySelectorAll('.u-stop h2').length };
-    });
-    if (first.h2 !== 7) report(`${first.h2} stop headings (want 7)`);
-    for (const [name, b] of Object.entries({ 'name': first.h1, 'fact row': first.facts, 'resume button': first.resume })) {
-      if (b.bottom > h) report(`hero ${name} ends at ${b.bottom.toFixed(0)}px, below the first viewport`);
-      if (b.o < 0.99) report(`hero ${name} is not fully visible at rest (opacity ${b.o})`);
-    }
-    // Each stop: the readout names the stop in view, its caption shows, no caption overlaps another.
-    const settles = await page.evaluate(() => [...document.querySelectorAll('.u-stop')].map((s) => ({ id: s.id, y: Number(s.dataset.settle), ref: s.dataset.ref, rev: s.dataset.rev })));
-    let prev = 0;
-    for (const s of settles) {
-      await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), (prev + s.y) / 2);
-      await page.waitForTimeout(150);
-      for (const f of await page.evaluate(capOverlaps)) report(`mid-flight before ${s.id}: ${f}`);
-      await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), s.y);
-      await page.waitForTimeout(350);
-      const st = await page.evaluate((id) => {
-        const cap = document.querySelector(`#${id} .u-cap-in`).getBoundingClientRect();
-        return { readout: document.querySelector('.u-readout').textContent.trim().split(/\s+/), o: Number(getComputedStyle(document.querySelector(`#${id} .u-cap-in`)).opacity), inView: cap.top >= 0 && cap.bottom <= innerHeight };
-      }, s.id);
-      if (st.readout[0] !== s.rev || st.readout[1] !== s.ref) report(`at ${s.id} the readout says "${st.readout.join(' ')}" (want ${s.rev} ${s.ref})`);
-      if (st.o < 0.99 || !st.inView) report(`at ${s.id} its caption is not fully shown (opacity ${st.o}, in view ${st.inView})`);
-      for (const f of await page.evaluate(capOverlaps)) report(`at ${s.id}: ${f}`);
-      prev = s.y;
-    }
-    if (want === 'gl') {
-      // The scene must be animating, not a still: two captures at the same scroll position differ.
-      await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), settles[1].y);
-      await page.waitForTimeout(800);
-      const a = (await page.screenshot({ type: 'png' })).toString('base64');
-      await page.waitForTimeout(600);
-      const b = (await page.screenshot({ type: 'png' })).toString('base64');
-      if (a === b) report('the WebGL scene is not animating');
-    }
-    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
-    await page.waitForTimeout(300);
-    if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) report('page scrolls horizontally');
-    const cls = await page.evaluate(() => window.__cls);
-    if (cls >= 0.05) report(`layout shift ${cls.toFixed(4)} (CLS must stay under 0.05)`);
-    await ctx.close();
-  }
-  await ub.close();
-}
-
 if (server) await server.stop();
 
 if (!findings.size) {
-  console.log(`layout-check: clean (${pages.length} pages x ${widths.length} widths x ${schemes.length} schemes; universe motion pass: ${ride.length ? '1366x768, 1440x900 and 390x844' : 'none'}; 3D: ${pages3d.length} pages x ${widths3d.length} widths x ${schemes.length} schemes, plus list-preferred and no-WebGL runs, CLS < 0.001)`);
+  console.log(`layout-check: clean (${pages.length} pages x ${widths.length} widths x ${schemes.length} schemes; 3D: ${pages3d.length} pages x ${widths3d.length} widths x ${schemes.length} schemes, plus list-preferred and no-WebGL runs, CLS < 0.001)`);
 } else {
   for (const [k, where] of findings) console.log(`${k}  [${[...new Set(where)].join(', ')}]`);
   console.log(`\nlayout-check: ${findings.size} finding(s)`);

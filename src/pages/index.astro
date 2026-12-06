@@ -5,7 +5,6 @@ import Hero from '../components/Hero.astro';
 import Metrics from '../components/Metrics.astro';
 import Experience from '../components/Experience.astro';
 import CaseStudies from '../components/CaseStudies.astro';
-import GitLog from '../components/GitLog.astro';
 import Skills from '../components/Skills.astro';
 import Contact from '../components/Contact.astro';
 import { commits } from '../data/journey';
@@ -23,7 +22,6 @@ const jsonLd = await profileJsonLd(Astro.site!.toString());
     <Experience />
     <CaseStudies />
     <Skills />
-    <GitLog />
     <Contact />
   </main>
   <footer class="container foot">

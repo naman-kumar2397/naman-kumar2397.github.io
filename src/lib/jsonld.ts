@@ -1,5 +1,5 @@
 /**
- * Structured data for the profile pages (the home page and /home-alternate/): one connected
+ * Structured data for the home page: one connected
  * graph where the site, the profile page and the person they are about share @ids, and
  * case-study Articles point their author at the same #person.
  */

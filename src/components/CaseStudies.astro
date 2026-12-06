@@ -29,7 +29,7 @@ const branchName = (id: string) => (branches as Record<string, Branch>)[id]?.nam
     <p>Four flagship projects with full write-ups, plus a side project. Client-specific details are intentionally left out.</p>
   </div>
   <ul class="cases" data-reveal-group>
-    {ordered.map((c, i) => (
+    {ordered.map((c) => (
       <li class={c.feature ? 'case featured' : 'case'}>
         <article aria-labelledby={`cs-${c.id}`} data-reveal={c.feature ? 'cinematic' : 'card'} data-pointer data-tilt={c.feature ? '2' : undefined}>
           <div class="c-top">
@@ -41,7 +41,7 @@ const branchName = (id: string) => (branches as Record<string, Branch>)[id]?.nam
           <p class="headline">{c.headline}</p>
           <p class="overview">{c.overview}</p>
           {c.feature ? (
-            <p class="read"><a class={i < 2 ? 'btn btn-lg btn-primary' : 'btn btn-lg'} href={`/projects/${c.id}/`} data-track-from="card">Read the case study<span class="arrow" aria-hidden="true">→</span><span class="sr-only">: {c.title}</span></a></p>
+            <p class="read"><a class="btn btn-lg" href={`/projects/${c.id}/`} data-track-from="card">Read the case study<span class="arrow" aria-hidden="true">→</span><span class="sr-only">: {c.title}</span></a></p>
           ) : (
             <>
               {c.architecture && (
@@ -69,7 +69,7 @@ const branchName = (id: string) => (branches as Record<string, Branch>)[id]?.nam
           )}
           <div class="c-foot">
             <ul class="stack" aria-label="Technologies">{c.stack.map((t) => <li class="topic">{t}</li>)}</ul>
-            {c.branch && <a class="to-log mono" href={`?branch=${c.branch}#journey`} data-branch={c.branch}><span class="u">git log {branchName(c.branch)}</span></a>}
+            {c.branch && <a class="to-log mono" href={`/journey/?branch=${c.branch}#journey`} data-branch={c.branch}><span class="u">git log {branchName(c.branch)}</span></a>}
           </div>
         </article>
       </li>
@@ -123,7 +123,6 @@ const branchName = (id: string) => (branches as Record<string, Branch>)[id]?.nam
   .read .btn { color: var(--accent); }
   .read .arrow { display: inline-block; transition: transform var(--dur-fast) var(--ease-out); }
   .read .btn:hover .arrow, .read .btn:focus-visible .arrow { transform: translateX(3px); }
-  .read .btn-primary { color: #fff; }
   /* Whole featured card is clickable: the one real link stretches over the article (::after),
      so screen readers and keyboards still meet a single link. The button must not become a
      containing block, so its global hover lift and press scale are switched off here. */

@@ -7,6 +7,8 @@ export const profile = {
   name: 'Naman Kumar',
   role: 'Lead Site Reliability Engineer',
   location: 'Melbourne, VIC',
+  /** Years in production engineering (since Jan 2019); shown in the hero subtitle. */
+  years: '7+',
   email: 'naman.kumar2397@gmail.com',
   linkedin: 'https://www.linkedin.com/in/-namankumar/',
   /** Used only in structured data (sameAs), not shown on the page. */
@@ -14,22 +16,24 @@ export const profile = {
   linkedinLabel: 'linkedin.com/in/-namankumar',
   summary:
     'Lead Site Reliability Engineer with 7+ years of hands-on experience designing, scaling and automating large-scale distributed systems across 150+ AWS accounts at Cvent, AKQA and Latitude Financial Services. Currently leading a team of 10 engineers supporting 80+ AWS accounts for a major financial services client. Proven track record in cutting incident response times, consolidating observability platforms, and moving ClickOps estates to Infrastructure as Code. Now focused on AI-driven operations, including LLM-powered incident tooling and secure enterprise adoption of Claude on AWS Bedrock.',
+  /** Metadata only (not shown in the hero). */
   headline: 'Engineering reliable, scalable and observable systems at production scale.',
   /** Hero copy: kept short; every claim is on the resume. */
   pitch:
     'I lead reliability engineering for large AWS estates: production operations, observability, infrastructure automation and the teams that run them. Lately that includes practical AI tooling for incident response on AWS Bedrock.',
   current: { role: 'Lead SRE', employer: 'Viable Solutions', client: 'Latitude Financial Services' },
   metrics: [
-    { value: '7+', label: 'years in production engineering', context: 'Cloud automation and SRE since Jan 2019, across product, agency and consulting roles.' },
     { value: '150+', label: 'AWS accounts supported', context: 'Across my roles at Cvent, AKQA and Latitude Financial Services.' },
+    { value: '10', label: 'engineers led, 24x7 follow-the-sun', context: '80+ AWS accounts at Latitude Financial Services.' },
     { value: '~880M', label: 'log events per week migrated', context: 'Splunk to Datadog at Cvent, unifying logs, metrics and traces on one platform.' },
     { value: '50k+', label: 'concurrent users at launch', context: 'In the first 10 minutes of a Netflix game launch at AKQA, on Kubernetes clusters I designed.' },
-    { value: '100k+', label: 'AI gateway requests', context: 'From 30+ developers in its first month, through the governed AI gateway I built on Amazon Bedrock. Aggregate usage only.' },
+    { value: '100k+', label: 'AI gateway requests', context: 'From 30+ developers in its first month, through the governed AI gateway I built on Amazon Bedrock.' },
   ],
 };
 
 /**
- * Core capabilities, in priority order. Each must be backed by the experience above.
+ * Core capabilities, in priority order. Each must be backed by the experience above. The page
+ * shows the group and key tools; `evidence` feeds the Markdown and llms.txt versions.
  * The complete tool list is `resumeSkills` (shown compactly, and used by the PDF).
  */
 export const capabilities: { group: string; evidence: string; key: string[] }[] = [

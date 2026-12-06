@@ -170,7 +170,7 @@ const floor = Math.ceil(best.top - 176 * best.slope); // the line's value at 896
 
     /* Reserve the board's box (and the header row for the toggle) before the engine loads.
        Dropped when the view can't run (.no-3d) or the reader chose the list (.is-list). */
-    :global(html.motion) .dg:not(.no-3d) .dg-head { display: flex; justify-content: flex-end; min-height: 28px; margin-bottom: 8px; }
+    :global(html.motion) .dg:not(.no-3d) .dg-head { display: flex; justify-content: flex-end; min-height: 44px; margin-bottom: 8px; }
     :global(html.motion) .dg:not(.no-3d, .is-list) .dg-box {
       display: grid; align-items: center;
       height: max(var(--h3d-min), calc(var(--h3d) - (100cqi - 720px) * var(--h3d-slope)));

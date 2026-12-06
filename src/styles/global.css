@@ -117,7 +117,8 @@ a:hover { text-decoration: underline; }
   background: var(--btn-bg);
   border: 1px solid var(--border);
   border-radius: 6px;
-  padding: 3px 12px;
+  padding: 9px 14px;
+  min-height: 44px;
   white-space: nowrap;
 }
 .btn {

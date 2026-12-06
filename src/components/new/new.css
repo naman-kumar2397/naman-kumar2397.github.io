@@ -35,15 +35,8 @@ ul[role="list"], ol[role="list"] { list-style: none; padding: 0; }
 html:not([data-audience="technical"]) [data-view="technical"],
 html[data-audience="technical"] [data-view="recruiter"] { display: none !important; }
 
-/* View Transitions: the page cross-fades with a small rise; the toggle thumb morphs on its own. */
-::view-transition-old(root) { animation: vt-out var(--dur-snappy) var(--ease-snappy) both; }
-::view-transition-new(root) { animation: vt-in var(--dur-smooth) var(--ease-smooth) both; }
-::view-transition-group(seg-thumb) { animation-duration: var(--dur-lively); animation-timing-function: var(--ease-lively); }
-::view-transition-old(seg-thumb), ::view-transition-new(seg-thumb) { animation: none; mix-blend-mode: normal; }
-::view-transition-group(bar) { animation: none; }
-@keyframes vt-out { to { opacity: 0; transform: translateY(-6px); filter: blur(4px); } }
-@keyframes vt-in { from { opacity: 0; transform: translateY(10px); filter: blur(6px); } }
-/* Fallback without View Transitions */
+/* Audience switch: a short rise on the new view, started only inside a rendered frame. */
+@keyframes vt-in { from { opacity: 0; transform: translateY(10px); } }
 html.switching main { animation: vt-in var(--dur-smooth) var(--ease-smooth) both; }
 
 /* ---------- aurora: content-layer ambient field, transform-only, scroll-linked ---------- */
@@ -74,7 +67,6 @@ html.switching main { animation: vt-in var(--dur-smooth) var(--ease-smooth) both
 /* ---------- functional layer: the glass header ---------- */
 .bar {
   position: sticky; top: 0; z-index: 40;
-  view-transition-name: bar;
   padding-top: env(safe-area-inset-top);
   background: rgb(5 8 16 / 0.55);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
@@ -104,7 +96,6 @@ html.switching main { animation: vt-in var(--dur-smooth) var(--ease-smooth) both
   box-shadow: 0 3px 10px rgb(0 0 0 / 0.35), 0 0 0 0.5px rgb(0 0 0 / 0.04);
   transform: translateX(0);
   transition: transform var(--dur-lively) var(--ease-lively), width var(--dur-lively) var(--ease-lively);
-  view-transition-name: seg-thumb;
 }
 html[data-audience="technical"] .seg-thumb { transform: translateX(100%); }
 .seg-btn {
@@ -168,16 +159,16 @@ a:hover .arrow, a:focus-visible .arrow { transform: translateX(4px); }
 .lede + * { margin-top: var(--s5); }
 .now { display: inline-flex; align-items: center; gap: 10px; font-size: 0.9375rem; color: var(--label-2); letter-spacing: -0.016em; }
 .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 0 color-mix(in srgb, var(--green) 60%, transparent); flex: none; }
-html.motion .pulse { animation: pulse 2.4s var(--ease-smooth) 3; }
+html.anim .pulse { animation: pulse 2.4s var(--ease-smooth) 3; }
 @keyframes pulse { 70% { box-shadow: 0 0 0 10px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
 .ctas { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s6); }
 .ctas-center { justify-content: center; }
 
 /* Hero entrance: words rise out of their lines, once. */
-html.motion .display .li { animation: rise var(--dur-gentle) var(--ease-smooth) both; }
-html.motion .display .line + .line .li { animation-delay: 80ms; }
-html.motion .hero-copy > :not(h1) { animation: fade-up var(--dur-gentle) var(--ease-smooth) 160ms both; }
-html.motion .stage { animation: stage-in 900ms var(--ease-smooth) 120ms both; }
+html.anim .display .li { animation: rise var(--dur-gentle) var(--ease-smooth) both; }
+html.anim .display .line + .line .li { animation-delay: 80ms; }
+html.anim .hero-copy > :not(h1) { animation: fade-up var(--dur-gentle) var(--ease-smooth) 160ms both; }
+html.anim .stage { animation: stage-in 900ms var(--ease-smooth) 120ms both; }
 @keyframes rise { from { transform: translateY(105%); } }
 @keyframes fade-up { from { opacity: 0; transform: translateY(14px); } }
 @keyframes stage-in { from { opacity: 0; transform: perspective(1200px) rotateX(18deg) translateY(30px) scale(0.96); } }
@@ -228,7 +219,6 @@ html.motion .stage { animation: stage-in 900ms var(--ease-smooth) 120ms both; }
 .f2 { bottom: 24%; right: -9%; transform: translateZ(110px); }
 .ok { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--green); margin-right: 6px; vertical-align: 1px; }
 
-html.motion 
 /* Terminal (technical view) */
 .term {
   margin-top: var(--s6); border-radius: 18px; overflow: hidden; max-width: 560px;
@@ -245,10 +235,10 @@ html.motion
 .term-body b { color: var(--green-text); font-weight: 600; }
 .term-body em { font-style: normal; color: var(--blue-text); }
 .caret { display: inline-block; width: 8px; height: 1.05em; vertical-align: -2px; background: var(--label); }
-html.motion .caret { animation: blink 1.1s steps(1) infinite; }
+html.anim .caret { animation: blink 1.1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
-html.motion .term-body .ln { animation: ln 1ms steps(1) both; animation-delay: calc(500ms + var(--i) * 110ms); }
-html.motion .term-body .cmd:first-child { animation: type 600ms steps(18) 250ms both; display: inline-block; }
+html.anim .term-body .ln { animation: ln 1ms steps(1) both; animation-delay: calc(500ms + var(--i) * 110ms); }
+html.anim .term-body .cmd:first-child { animation: type 600ms steps(18) 250ms both; display: inline-block; }
 @keyframes ln { from { opacity: 0; } }
 @keyframes type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 
@@ -262,8 +252,8 @@ html.motion .term-body .cmd:first-child { animation: type 600ms steps(18) 250ms 
 .sec-sub { margin-top: var(--s4); font-size: 1.1875rem; line-height: 1.45; letter-spacing: -0.024em; color: var(--label-2); }
 
 /* reveal */
-html.motion .reveal { opacity: 0; transform: translateY(24px); transition: opacity var(--dur-gentle) var(--ease-smooth), transform var(--dur-gentle) var(--ease-smooth); transition-delay: calc(var(--d, 0) * 60ms); }
-html.motion .reveal.in { opacity: 1; transform: none; }
+html.reveal-on .reveal { opacity: 0; transform: translateY(24px); transition: opacity var(--dur-gentle) var(--ease-smooth), transform var(--dur-gentle) var(--ease-smooth); transition-delay: calc(var(--d, 0) * 60ms); }
+html.reveal-on .reveal.in { opacity: 1; transform: none; }
 
 /* surfaces (content layer: no blur, ever) */
 .result, .tile, .work-card, .c-row, .rec, .study, .cap, .inv, .contact-card {
@@ -354,7 +344,7 @@ html.motion .reveal.in { opacity: 1; transform: none; }
   content: ""; position: absolute; left: -28px; top: 50%; width: 6px; height: 6px; margin-top: 10px; border-radius: 50%;
   background: #fff; box-shadow: 0 0 10px 2px var(--blue); opacity: 0;
 }
-html.motion .flow.running .flow-col + .flow-col::after { animation: packet 2.4s var(--ease-smooth) infinite; animation-delay: calc(var(--i) * 300ms); }
+html.anim .flow.running .flow-col + .flow-col::after { animation: packet 2.4s var(--ease-smooth) infinite; animation-delay: calc(var(--i) * 300ms); }
 @keyframes packet { 0% { transform: translateX(0); opacity: 0; } 15% { opacity: 1; } 70% { transform: translateX(22px); opacity: 1; } 85%, 100% { transform: translateX(22px); opacity: 0; } }
 .flow-step { font-size: 0.6875rem; color: var(--label-3); text-transform: uppercase; letter-spacing: 0.04em; }
 .flow-nodes { display: flex; flex-direction: column; gap: 8px; flex: 1; justify-content: center; }
@@ -463,7 +453,6 @@ html.motion .flow.running .flow-col + .flow-col::after { animation: packet 2.4s 
 @media (prefers-reduced-motion: reduce) {
   .wash { transform: none !important; }
   .card3d { transform: none !important; }
-  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 }
 
 /* Without JavaScript the toggle cannot work: hide it rather than show a dead control. */

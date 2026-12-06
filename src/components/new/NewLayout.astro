@@ -45,10 +45,14 @@ const ogImage = new URL('/og.png', Astro.site);
           if (a === 'technical' || a === 'recruiter') d.setAttribute('data-audience', a);
         } catch (e) {}
         d.classList.add('js');
+        // Content is visible by default. Entrance motion (which starts from a hidden state) is
+        // switched on only inside a real rendered frame, so a tab that renders no frames
+        // (background, occluded, throttled, automated) still shows the complete page.
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
           d.classList.add('motion');
+          requestAnimationFrame(function () { d.classList.add('anim'); });
           // Safety net: if the client script never starts, nothing stays hidden.
-          setTimeout(function () { if (!window.__newReady) d.classList.remove('motion'); }, 2500);
+          setTimeout(function () { if (!window.__newReady) d.classList.remove('anim', 'reveal-on'); }, 2500);
         }
       })();
     </script>

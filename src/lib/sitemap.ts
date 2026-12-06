@@ -9,6 +9,8 @@ export function sitemapPaths(posts: WritingPost[] = []): string[] {
   return [
     '/',
     '/resume/',
+    '/journey/',
+    '/lab/devops-loop/',
     ...caseStudies.filter((c) => c.feature).map((c) => `/projects/${c.id}/`),
     ...(posts.length ? ['/writing/', ...posts.map((p) => postPath(p.slug))] : []),
   ];

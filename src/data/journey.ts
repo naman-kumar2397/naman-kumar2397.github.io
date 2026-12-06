@@ -47,8 +47,9 @@ export interface Commit {
   body?: string;
   /** Awards and certifications get their own marker and filter. */
   tag?: 'award' | 'cert';
-  /** Plain commits shown in the curated "Highlights" view. Branches and merges always show. */
-  milestone?: boolean;
+  /** Shown in the curated "Highlights" view, the default. Keep it to about 10 entries, so a
+   *  first-time visitor reads the career in one screen; "Full history" shows every commit. */
+  highlight?: boolean;
 }
 
 export const author = {
@@ -234,7 +235,7 @@ export type BranchId = keyof typeof branches;
  * where the resume gives no dates the order is approximate (see TODOs).
  */
 export const commits: (Commit & { branch: BranchId; source?: BranchId })[] = [
-  { branch: 'main', kind: 'commit', message: 'init: hello, world', date: '2015', milestone: true },
+  { branch: 'main', kind: 'commit', message: 'init: hello, world', date: '2015' },
 
   { branch: 'edu', kind: 'branch', message: 'Started B.Tech at Manipal University Jaipur', date: '2015' },
 
@@ -250,12 +251,13 @@ export const commits: (Commit & { branch: BranchId; source?: BranchId })[] = [
     body: 'Designed a NAT Gateway pattern to patch sensitive private-subnet servers without exposing them to the internet.',
   },
   {
+    highlight: true,
     branch: 'edu', kind: 'commit', date: '2019',
     message: 'feat: AWS Certified Solutions Architect – Associate', tag: 'cert',
   },
   { branch: 'main', kind: 'merge', source: 'edu', message: "Merge branch 'edu/btech-manipal'", date: '2019' },
 
-  { branch: 'cvent', kind: 'branch', message: 'Joined Cvent as Senior Site Reliability Engineer', date: 'Oct 2019' },
+  { branch: 'cvent', kind: 'branch', message: 'Joined Cvent as Senior Site Reliability Engineer', date: 'Oct 2019', highlight: true },
   { branch: 'main', kind: 'merge', source: 'infraguard', message: "Merge branch 'work/infraguard'", date: 'Oct 2019' },
 
   // TODO: Cvent work commits are undated on the resume; only the awards carry years.
@@ -293,18 +295,20 @@ export const commits: (Commit & { branch: BranchId; source?: BranchId })[] = [
     message: 'award: Q1 Quarterly Award (Ownership, Innovation, Customer Success)', tag: 'award',
   },
   {
+    highlight: true,
     branch: 'cvent', kind: 'commit', date: '',
-    message: 'feat: ~880M log events/week from Splunk to Datadog', milestone: true,
+    message: 'feat: ~880M log events/week from Splunk to Datadog',
     body: 'Migrated ~880M log events per week from Splunk to Datadog, unifying logs, metrics and traces on one platform.',
   },
   {
+    highlight: true,
     branch: 'cvent', kind: 'commit', date: '',
-    message: 'feat: Sev1 incident automation, 20+ min faster response', milestone: true,
+    message: 'feat: Sev1 incident automation, 20+ min faster response',
     body: 'Co-developed Sev1 incident response automation (Datadog and Slack triggers orchestrating Jira, Slack, Zoom and PagerDuty), cutting time-to-respond by 20+ minutes.',
   },
   { branch: 'main', kind: 'merge', source: 'cvent', message: "Merge branch 'work/cvent'", date: 'Sep 2024' },
 
-  { branch: 'akqa', kind: 'branch', message: 'Joined AKQA as Lead Site Reliability Engineer', date: 'Sep 2024' },
+  { branch: 'akqa', kind: 'branch', message: 'Joined AKQA as Lead Site Reliability Engineer', date: 'Sep 2024', highlight: true },
   // TODO: Netflix project dates not on the resume.
   { branch: 'netflix', kind: 'branch', message: 'Kubernetes platform for an AI face-transforming game', date: '' },
   {
@@ -313,6 +317,7 @@ export const commits: (Commit & { branch: BranchId; source?: BranchId })[] = [
     body: 'Grafana monitoring of NVIDIA DCGM GPU metrics for the game clusters.',
   },
   {
+    highlight: true,
     branch: 'akqa', kind: 'merge', source: 'netflix', date: 'Nov 2024',
     message: 'Merge: launch held 50k+ concurrent users in the first 10 minutes',
     body: "Merge branch 'project/netflix-game-launch' into work/akqa\n\nKubernetes clusters scaled to 50k+ concurrent users in the first 10 minutes of launch.",
@@ -348,11 +353,12 @@ export const commits: (Commit & { branch: BranchId; source?: BranchId })[] = [
   },
   { branch: 'main', kind: 'merge', source: 'cit', message: "Merge branch 'work/ci-and-t'", date: 'Jun 2025' },
 
-  { branch: 'latitude', kind: 'branch', message: 'Joined Viable Solutions (via Synechron) as Lead SRE for Latitude Financial Services', date: 'Aug 2025' },
+  { branch: 'latitude', kind: 'branch', message: 'Joined Viable Solutions (via Synechron) as Lead SRE for Latitude Financial Services', date: 'Aug 2025', highlight: true },
   // TODO: Latitude commits below are undated on the resume; order is approximate.
   {
+    highlight: true,
     branch: 'latitude', kind: 'commit', date: '',
-    message: 'feat: 10-engineer team, follow-the-sun 24x7 support', milestone: true,
+    message: 'feat: 10-engineer team, follow-the-sun 24x7 support',
     body: 'Lead a team of 10 offshore engineers in India across 80+ AWS accounts. Streamlined intake for all additional workloads through ServiceNow and set up a follow-the-sun model across Melbourne and India for 24x7 support.',
   },
   { branch: 'ai', kind: 'branch', message: 'Alfred: multi-agent AI SRE prototype', date: 'Mar 2026' },
@@ -363,7 +369,7 @@ export const commits: (Commit & { branch: BranchId; source?: BranchId })[] = [
   },
   {
     branch: 'latitude', kind: 'commit', date: '',
-    message: 'feat: zero-touch ECS upgrades to CIS-hardened AL2023', milestone: true,
+    message: 'feat: zero-touch ECS upgrades to CIS-hardened AL2023',
     body: 'Automated ECS cluster upgrades across all environments with zero manual intervention, moving clusters to CIS-hardened Amazon Linux 2023 AMIs.',
   },
   {
@@ -387,13 +393,13 @@ export const commits: (Commit & { branch: BranchId; source?: BranchId })[] = [
     body: 'A deterministic dependency graph decides what a change reaches; the model maps the diff, ranks risk and explains it. Every report declares its blind spots.',
   },
   {
-    branch: 'ai', kind: 'commit', date: 'Sep 2026', milestone: true,
+    branch: 'ai', kind: 'commit', date: 'Sep 2026',
     message: 'feat: productionise on Bedrock AgentCore with AWS DevOps Agent',
     body: 'Hosted on Amazon Bedrock AgentCore, orchestrating AWS DevOps Agent alongside Datadog, Dynatrace, Buildkite and GitHub specialists. Available from Slack and Teams, the IDE, pull requests and alerts.',
   },
-  { branch: 'latitude', kind: 'merge', source: 'ai', message: "Merge branch 'project/alfred': live in production", date: 'Sep 2026' },
+  { branch: 'latitude', kind: 'merge', source: 'ai', message: "Merge branch 'project/alfred': live in production", date: 'Sep 2026', highlight: true },
   {
-    branch: 'main', kind: 'commit', date: 'Sep 2026', milestone: true,
+    branch: 'main', kind: 'commit', date: 'Sep 2026',
     message: 'feat: Buildkite Build Watcher, an open-source Chrome extension',
     body: 'Side project, live on the Chrome Web Store: a Manifest V3 extension that plays a distinct chime when a Buildkite build passes, fails or is blocked on input, and auto-watches builds you trigger.',
   },
@@ -414,7 +420,7 @@ export const commits: (Commit & { branch: BranchId; source?: BranchId })[] = [
   },
   {
     branch: 'latitude', kind: 'commit', date: '',
-    message: 'feat: active/passive failover cluster for Control-M', milestone: true,
+    message: 'feat: active/passive failover cluster for Control-M',
     body: 'Designed a 2-node active/passive Windows Failover Cluster on shared EBS io2 Multi-Attach to replace single-server Control-M staging hosts across Test, Pre-Prod and Prod.',
   },
   {
@@ -423,7 +429,8 @@ export const commits: (Commit & { branch: BranchId; source?: BranchId })[] = [
     body: 'Per-developer API keys for cost attribution, weekly budgets and usage reporting.',
   },
   {
-    branch: 'latitude', kind: 'merge', source: 'bedrock', date: 'Nov 2026', milestone: true,
+    highlight: true,
+    branch: 'latitude', kind: 'merge', source: 'bedrock', date: 'Nov 2026',
     message: "Merge branch 'project/claude-bedrock-proxy': live in production",
     body: "Merge branch 'project/claude-bedrock-proxy' into work/latitude\n\nA governed AI gateway on Amazon Bedrock, serving GitHub Copilot, Claude Code, Xcode and Android Studio, with a server-side guardrail on every request, a model allow-list and per-developer keys.",
   },

@@ -1,4 +1,47 @@
 ---
-import Redirect from '../../components/Redirect.astro';
+/*
+ * /lab/devops-loop/: the DevOps loop on a page of its own. It was a long pinned section on the
+ * home page; here it is opt-in, linked from the Skills section.
+ */
+import Base from '../../layouts/Base.astro';
+import RepoHeader from '../../components/RepoHeader.astro';
+import DevOpsLoop from '../../components/DevOpsLoop.astro';
+import { commits } from '../../data/journey';
+import { caseStudies } from '../../data/caseStudies';
+import { profile } from '../../data/profile';
+
+const site = Astro.site!.toString();
+const pageUrl = new URL('/lab/devops-loop/', site).toString();
+const description = `${profile.name}, Lead SRE: the tools I have used at each stage of the DevOps loop, from plan to monitor, and what I did with them.`;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: profile.name, item: site },
+      { '@type': 'ListItem', position: 2, name: 'DevOps loop', item: pageUrl },
+    ],
+  },
+];
 ---
-<Redirect to="/#devops-loop" label="the DevOps loop" />
+<Base title={`DevOps loop | ${profile.name}, Lead Site Reliability Engineer`} description={description} jsonLd={jsonLd} ogType="website">
+  <a class="skip" href="#main">Skip to content</a>
+  <RepoHeader commitCount={commits.length} projectCount={caseStudies.length} path={['lab', 'devops-loop']} current="Skills" />
+  <main id="main" class="container lab">
+    <header class="head">
+      <p class="kicker">cat skills.yml | loop</p>
+      <h1>Across the DevOps loop</h1>
+    </header>
+    <DevOpsLoop />
+  </main>
+  <footer class="container foot"><a href="/">naman-kumar2397.github.io</a></footer>
+</Base>
+
+<style>
+  .skip { position: absolute; left: 8px; top: -48px; z-index: 30; background: var(--bg); padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; }
+  .skip:focus { top: 8px; }
+  .lab { padding-bottom: 24px; }
+  .head { margin: 28px 0 8px; }
+  h1 { font-size: clamp(28px, 6vw, 40px); line-height: 1.15; letter-spacing: -0.02em; margin: 0; font-weight: 650; }
+  .foot { padding-top: 24px; padding-bottom: 40px; font-size: 13px; }
+</style>

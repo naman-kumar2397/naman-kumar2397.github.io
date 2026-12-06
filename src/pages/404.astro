@@ -1,13 +1,19 @@
 ---
 import Base from '../layouts/Base.astro';
+import RepoHeader from '../components/RepoHeader.astro';
+import { commits } from '../data/journey';
+import { caseStudies } from '../data/caseStudies';
 ---
 <Base title="404 | Naman Kumar" noindex>
-  <main class="nf">
+  <RepoHeader commitCount={commits.length} projectCount={caseStudies.length} path={['404']} />
+  <main id="main" class="nf">
     <pre class="mono">fatal: ambiguous argument: unknown revision or path not in the working tree.</pre>
+    <p class="plain">This page does not exist.</p>
     <p><a href="/">Back to the journey</a></p>
   </main>
 </Base>
 <style>
-  .nf { max-width: 640px; margin: 15vh auto; padding: 0 16px; }
-  pre { white-space: pre-wrap; color: var(--muted); }
+  .nf { max-width: 640px; margin: 12vh auto; padding: 0 16px; }
+  pre { white-space: pre-wrap; color: var(--muted); margin: 0; }
+  .plain { margin: 12px 0 0; font-size: 18px; font-weight: 600; }
 </style>

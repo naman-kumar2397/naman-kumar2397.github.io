@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import RepoHeader from '../components/RepoHeader.astro';
+import GitLog from '../components/GitLog.astro';
+import { commits } from '../data/journey';
+import { caseStudies } from '../data/caseStudies';
+import { profile } from '../data/profile';
+
+const site = Astro.site!.toString();
+const pageUrl = new URL('/journey/', site).toString();
+const description = `${profile.name}'s career as a git history: every role, project, award and certification since 2015, with the highlights first.`;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: profile.name, item: site },
+      { '@type': 'ListItem', position: 2, name: 'Career journey', item: pageUrl },
+    ],
+  },
+];
+---
+<Base title={`Career journey | ${profile.name}, Lead Site Reliability Engineer`} description={description} jsonLd={jsonLd} ogType="website">
+  <a class="skip" href="#main">Skip to content</a>
+  <RepoHeader commitCount={commits.length} projectCount={caseStudies.length} path={['journey']} current="Journey" />
+  <main id="main" class="container jr">
+    <header class="head">
+      <p class="kicker">git log --graph --all</p>
+      <h1 id="journey-title">Career journey</h1>
+      <p class="muted">My career as a git history. Each company is a branch off <code>main</code> that merged back when I moved on; projects branch off their company. Highlights shows the key moments; Full history shows every commit. Select any entry for details.</p>
+    </header>
+    <GitLog />
+  </main>
+  <footer class="container foot"><a href="/">naman-kumar2397.github.io</a></footer>
+</Base>
+
+<style>
+  .skip { position: absolute; left: 8px; top: -48px; z-index: 30; background: var(--bg); padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; }
+  .skip:focus { top: 8px; }
+  .jr { padding-bottom: 24px; }
+  .head { margin: 28px 0 20px; }
+  h1 { font-size: clamp(28px, 6vw, 40px); line-height: 1.15; letter-spacing: -0.02em; margin: 0; font-weight: 650; }
+  .head p { margin: 8px 0 0; max-width: 68ch; }
+  .foot { padding-top: 24px; padding-bottom: 40px; font-size: 13px; }
+</style>

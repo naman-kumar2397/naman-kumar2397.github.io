@@ -9,22 +9,22 @@ interface Props {
   path?: string[];
   /** Tab to mark current on sub-pages. */
   current?: string;
-  /** Replaces the home-page section tabs (in-page anchors of another single-page layout). */
-  tabs?: { href: string; label: string; count?: number }[];
 }
-const { commitCount, projectCount, path = [], current, tabs: customTabs } = Astro.props;
+const { commitCount, projectCount, path = [], current } = Astro.props;
 const onHome = path.length === 0;
 const base = onHome ? '' : '/';
-const postCount = customTabs ? 0 : (await publishedPosts()).length;
-const tabs: { href: string; label: string; count?: number }[] = customTabs ?? [
+const postCount = (await publishedPosts()).length;
+const tabs: { href: string; label: string; count?: number }[] = [
   { href: `${base}#top`, label: 'Overview' },
   { href: `${base}#experience`, label: 'Experience' },
   { href: `${base}#projects`, label: 'Projects', count: projectCount },
   // A page of its own rather than a home-page section, so a path link everywhere. Hidden until
-  // the first post is published, so visitors never meet an empty section.
-  ...(postCount > 0 ? [{ href: '/writing/', label: 'Writing', count: postCount }] : []),
+  // the first post is published, so visitors never meet an empty section. No count badge: a
+  // small number advertises how little is there.
+  ...(postCount > 0 ? [{ href: '/writing/', label: 'Writing' }] : []),
   { href: `${base}#skills`, label: 'Skills' },
-  { href: `${base}#journey`, label: 'Journey', count: commitCount },
+  // The career log is a page of its own, like Writing.
+  { href: '/journey/', label: 'Journey', count: commitCount },
   { href: `${base}#contact`, label: 'Contact' },
 ];
 const isCurrent = (label: string, i: number) => (onHome ? i === 0 : label === current);
@@ -150,7 +150,7 @@ const isCurrent = (label: string, i: number) => (onHome ? i === 0 : label === cu
   if (bar && 'ResizeObserver' in window) new ResizeObserver(() => place(false)).observe(bar);
   if (document.fonts?.ready) document.fonts.ready.then(() => place(false));
 
-  // Scroll-spy only the tabs that are in-page hashes (the home page and its alternate); Writing
+  // Scroll-spy only the tabs that are in-page hashes (the home page); Writing
   // is a page link and never becomes current by scrolling.
   const spyTabs = tabs.filter((t) => t.getAttribute('href')!.startsWith('#'));
   const sections = spyTabs

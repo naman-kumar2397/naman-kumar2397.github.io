@@ -5,6 +5,8 @@
 import { caseStudies, type CaseStudy } from '../data/caseStudies.ts';
 import { accolades, capabilities, certification, education, experience, profile, projects, resumeSkills, type Role } from '../data/profile.ts';
 import { isoDay, longDay, postPath, readingMinutes, type WritingPost } from './posts.ts';
+import { branches, commits, type Branch } from '../data/journey.ts';
+import { loopStages } from '../data/devopsLoop.ts';
 
 export const SITE = 'https://naman-kumar2397.github.io';
 const featured = caseStudies.filter((c) => c.feature);
@@ -89,6 +91,29 @@ export function caseStudyMd(c: CaseStudy): string {
 /** Root-relative links in a post body become absolute, so the Markdown works away from the site. */
 const absLinks = (md: string) => md.replace(/\]\(\/(?!\/)/g, `](${SITE}/`);
 const postLine = (p: WritingPost) => `[${p.title}](${abs(mdPath(postPath(p.slug)))}) (${isoDay(p.date)}): ${p.description}`;
+
+/** /journey/: the career log, newest first, highlights marked. */
+export function journeyMd(): string {
+  const B = branches as Record<string, Branch>;
+  const line = (c: (typeof commits)[number]) => `${c.date ? `${c.date}: ` : ''}${c.message} (${B[c.branch]?.name ?? c.branch})${c.highlight ? ' [highlight]' : ''}`;
+  return tidy(`# Career journey
+
+My career as a git history, newest first (${profile.name}). Each company is a branch off main that merged back when I moved on; projects branch off their company.
+
+${list([...commits].reverse().map(line))}
+
+Web page: ${abs('/journey/')} · Overview: ${abs('/index.md')}`);
+}
+
+/** /lab/devops-loop/: tools and work at each stage of the DevOps loop. */
+export function devopsLoopMd(): string {
+  return tidy(`# Across the DevOps loop
+
+The tools I have used at each stage, and what I did with them (${profile.name}).
+
+${loopStages.map((s) => `## ${s.name} (${s.half === 'dev' ? 'Dev' : 'Ops'})\n\n${s.what}\n\nTools: ${s.tools.join(', ')}\n\n${list(s.work.map(([k, v]) => `**${k}**: ${v}`))}\n`).join('\n')}
+Web page: ${abs('/lab/devops-loop/')} · Overview: ${abs('/index.md')}`);
+}
 
 export function writingIndexMd(posts: WritingPost[]): string {
   return tidy(`# Writing

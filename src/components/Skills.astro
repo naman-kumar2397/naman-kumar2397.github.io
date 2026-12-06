@@ -1,6 +1,5 @@
 ---
 import { capabilities, resumeSkills } from '../data/profile';
-import DevOpsLoop from './DevOpsLoop.astro';
 const toolCount = resumeSkills.reduce((n, g) => n + g.items.length, 0);
 ---
 <section id="skills" class="container section" aria-labelledby="skills-title">
@@ -13,12 +12,10 @@ const toolCount = resumeSkills.reduce((n, g) => n + g.items.length, 0);
     {capabilities.map((g, i) => (
       <li class="card" data-reveal="card">
         <h3 data-rank={String(i + 1).padStart(2, '0')}>{g.group}</h3>
-        <p class="ev">{g.evidence}</p>
         <ul class="stack" aria-label="Key tools">{g.key.map((k) => <li class="chip">{k}</li>)}</ul>
       </li>
     ))}
   </ol>
-  <DevOpsLoop />
   <div class="inventory">
     <details>
       <summary><span class="chev" aria-hidden="true"><span class="ci ci-closed">›</span><span class="ci ci-open">›</span></span>Full technology inventory <span class="muted">({toolCount} entries)</span></summary>
@@ -29,6 +26,7 @@ const toolCount = resumeSkills.reduce((n, g) => n + g.items.length, 0);
       </dl>
     </details>
   </div>
+  <p class="more"><a href="/lab/devops-loop/">Tools by stage across the DevOps loop</a></p>
 </section>
 
 <style>
@@ -58,7 +56,8 @@ const toolCount = resumeSkills.reduce((n, g) => n + g.items.length, 0);
       color: color-mix(in srgb, var(--accent) 80%, var(--text));
     }
   }
-  .ev { font-size: 14px; color: var(--muted); margin: 0; }
+  .more { margin: 12px 0 0; font-size: 14px; }
+  .more a { display: inline-flex; align-items: center; min-height: 44px; }
   .inventory { margin-top: 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); overflow: hidden; }
   .inventory summary { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; font-weight: 500; color: var(--accent); }
   .inventory dl { margin: 0; padding: 4px 16px 12px; display: grid; gap: 6px; }

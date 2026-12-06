@@ -1,6 +1,6 @@
 ---
 /*
- * Skills: the DevOps loop. Server-rendered as a plain list of the eight stages (no JS, reduced
+ * The DevOps loop (its own page, src/pages/lab/devops-loop.astro). Server-rendered as a plain list of the eight stages (no JS, reduced
  * motion, crawlers and AI readers get all of it). With motion on, src/scripts/devops-loop.ts
  * turns it into a pinned particle infinity loop: scrolling lights one stage at a time and its
  * card rises out of that stage's orb. Decided in CSS by html.motion, so there is no swap shift.
@@ -8,14 +8,13 @@
 import { loopStages } from '../data/devopsLoop';
 ---
 <div class="dl" id="devops-loop">
-  <h3 class="dl-title">Across the DevOps loop</h3>
   <p class="dl-sub">Scroll through the loop; each stage lists the tools I have used there. Select a card to see what I did.</p>
 
   <ol class="dl-list">
     {loopStages.map((s, i) => (
       <li style={`--c: var(${s.half === 'dev' ? '--c-orange' : '--accent'})`}>
         <p class="step mono">{String(i + 1).padStart(2, '0')} · {s.half === 'dev' ? 'Dev' : 'Ops'}</p>
-        <h4>{s.name}</h4>
+        <h2>{s.name}</h2>
         <p class="what">{s.what}</p>
         <ul class="chips" aria-label={`${s.name} tools`}>{s.tools.map((t) => <li>{t}</li>)}</ul>
         <ul class="did">{s.work.map(([k, v]) => <li><b>{k}:</b> {v}</li>)}</ul>
@@ -46,14 +45,13 @@ import { loopStages } from '../data/devopsLoop';
 
 <style>
   .dl { margin-top: 28px; --dev: var(--c-orange); --ops: var(--accent); }
-  .dl-title { font-size: 18px; margin: 0; font-weight: 600; }
-  .dl-sub { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+  .dl-sub { margin: 0; font-size: 14px; color: var(--muted); }
 
   /* ---- static list (no JS / reduced motion / crawlers) ---- */
   .dl-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
   .dl-list > li { border: 1px solid var(--border); border-left: 3px solid var(--c); border-radius: 8px; padding: 12px 14px; background: var(--bg); display: grid; gap: 6px; align-content: start; }
   .step { margin: 0; font-size: 11px; color: var(--muted); }
-  .dl-list h4 { margin: 0; font-size: 16px; }
+  .dl-list h2 { margin: 0; font-size: 16px; }
   .what { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.45; }
   .chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; padding: 0; list-style: none; }
   .chips li { font-size: 12px; line-height: 20px; padding: 0 9px; border-radius: 999px; color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); border: 1px solid color-mix(in srgb, var(--c) 28%, transparent); }

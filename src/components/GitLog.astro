@@ -17,7 +17,7 @@ const companyOf = (id: string): string | null => {
 };
 const companies = Object.entries(B).filter(([, b]) => b.type === 'role').map(([id, b]) => ({ id, label: b.label }));
 const typeLabel = { trunk: '', education: 'education', role: 'role', project: 'project' } as const;
-const highlightsCount = layout.rows.filter((r) => r.commit.kind !== 'commit' || r.commit.milestone || r.commit.tag).length;
+const highlightsCount = layout.rows.filter((r) => r.commit.highlight).length;
 
 const graphData: GraphData = {
   rows: layout.rows.map((r) => ({ lane: r.lane, owner: r.owner, colour: B[r.branch].colour, mergeColour: r.commit.kind === 'merge' ? B[r.owner].colour : undefined, kind: r.commit.kind, head: r.isHead, marker: r.commit.tag ? 'diamond' : 'dot' })),
@@ -32,12 +32,9 @@ const graphData: GraphData = {
   })),
 };
 ---
-<section id="journey" class="container section" aria-labelledby="journey-title">
-  <div class="section-head" data-reveal="mask">
-    <p class="kicker">git log --graph --all</p>
-    <h2 id="journey-title"><span class="mw"><span class="mwi">Career</span></span> <span class="mw"><span class="mwi" style="--i:1">journey</span></span></h2>
-    <p>The full story, for the curious: my career as a git history. Each company is a branch off <code>main</code> that merged back when I moved on; projects branch off their company. Select any entry for details.</p>
-  </div>
+{/* The career log is the body of its own page (src/pages/journey.astro), which holds the h1
+    "journey-title" and the intro. */}
+<section id="journey" aria-labelledby="journey-title">
   <div class="box log-box" data-reveal="card">
   <div class="box-head">
     <span class="mono head-title" aria-hidden="true">~/naman-kumar/journey</span>
@@ -88,7 +85,7 @@ const graphData: GraphData = {
             data-kind={c.kind}
             data-type={c.tag ? 'recognition' : own.type}
             data-company={companyOf(r.owner) ?? ''}
-            data-highlight={c.kind !== 'commit' || c.milestone || c.tag ? '1' : '0'}
+            data-highlight={c.highlight ? '1' : '0'}
             style={`--c:var(--c-${own.colour})`}
           >
             <button class="row-head" type="button" id={`${id}-h`} aria-expanded="false" aria-controls={`${id}-b`}>
@@ -129,9 +126,6 @@ const graphData: GraphData = {
     </ol>
   </div>
   </div>
-  <div class="expand" id="log-expand" hidden>
-    <button type="button" class="btn btn-lg" aria-controls="log-clip" aria-expanded="false">Show the full career log</button>
-  </div>
   <ul class="legend" aria-label="Legend">
     <li><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="var(--c-gray)" /></svg>Commit</li>
     <li><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4" fill="none" stroke="var(--c-gray)" stroke-width="2" /></svg>Merge (moved on)</li>
@@ -167,10 +161,9 @@ const graphData: GraphData = {
   .legend li { display: inline-flex; align-items: center; gap: 6px; }
   .legend .ref.head { font-size: 10px; line-height: 16px; padding: 0 6px; }
   .kind { font: 11px/16px var(--mono); color: var(--c); border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; margin-right: 6px; }
-  .toolbar[hidden], .expand[hidden] { display: none; }
-  .log-clip.collapsed { max-height: 520px; overflow: hidden; position: relative; }
-  .log-clip.collapsed::after { content: ''; position: absolute; inset: auto 0 0 0; height: 96px; background: linear-gradient(transparent, var(--bg)); pointer-events: none; z-index: 2; }
-  .expand { display: flex; justify-content: center; padding: 12px; border-top: 1px solid var(--border-muted); }
+  .toolbar[hidden] { display: none; }
+  /* Breathing room above the legend's divider. */
+  .log-clip { margin-bottom: 8px; }
   .row-head { transition: opacity var(--dur-fast) var(--ease-standard); }
   .row.faded > .row-head { opacity: .6; }
   .row.faded:hover > .row-head, .row.faded > .row-head:focus-visible { opacity: 1; }
@@ -281,59 +274,8 @@ const graphData: GraphData = {
 
     // Without JS the full history renders; the curated view is progressive enhancement.
     toolbar.hidden = false;
-
-    // The log is secondary: show a preview until the visitor asks for more.
     const clip = document.getElementById('log-clip')!;
-    const expand = document.getElementById('log-expand')!;
-    const expandBtn = expand.querySelector('button')!;
-    let expanding = false;
-    let clipAnims: Animation[] = [];
-    const setExpanded = (open: boolean) => {
-      clipAnims.forEach((a) => a.cancel());
-      clipAnims = [];
-      expanding = false;
-      clip.classList.toggle('collapsed', !open);
-      expand.hidden = open;
-      expandBtn.setAttribute('aria-expanded', String(open));
-    };
-    setExpanded(false);
-    // Animate the clip from its collapsed height to full height, fading the gradient overlay, then drop the class.
-    const expandAnimated = () => {
-      if (expanding) return;
-      const from = clip.offsetHeight;
-      const to = Math.ceil(clip.scrollHeight);
-      if (prefersReducedMotion() || typeof clip.animate !== 'function' || to <= from + 8) {
-        setExpanded(true);
-        return;
-      }
-      expanding = true;
-      expandBtn.setAttribute('aria-expanded', 'true');
-      const opts = { duration: DURATION.slow, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' as FillMode };
-      const grow = clip.animate([{ maxHeight: `${from}px` }, { maxHeight: `${to}px` }], opts);
-      clipAnims = [grow];
-      try {
-        clipAnims.push(clip.animate([{ opacity: 1 }, { opacity: 0 }], { ...opts, pseudoElement: '::after' }));
-      } catch { /* pseudo-element animations unsupported: overlay just disappears at the end */ }
-      grow.finished.then(
-        () => {
-          if (!expanding) return;
-          setExpanded(true);
-          focusFirstHidden();
-        },
-        () => {},
-      );
-    };
-    // Move focus to the first entry that was hidden behind the fade.
-    const focusFirstHidden = () => {
-      const firstHidden = rows.find((r) => !r.hidden && r.offsetTop > 400);
-      firstHidden?.querySelector<HTMLButtonElement>('.row-head')?.focus();
-    };
-    // Keyboard users tabbing past the preview get the full log instead of focus vanishing under the fade.
-    clip.addEventListener('focusin', (e) => {
-      const li = (e.target as HTMLElement).closest<HTMLElement>('li.row');
-      if (clip.classList.contains('collapsed') && li && li.offsetTop + li.offsetHeight > clip.clientHeight - 96) setExpanded(true);
-    });
-    expandBtn.addEventListener('click', expandAnimated);
+
 
     function applyNow() {
       const type = typeSel.value;
@@ -411,7 +353,11 @@ const graphData: GraphData = {
       if (!li) return false;
       typeSel.value = '';
       companySel.value = '';
-      setExpanded(true);
+      // A branch outside the curated Highlights opens the full history.
+      if (li.dataset.highlight !== '1' && view !== 'full') {
+        view = 'full';
+        viewBtns.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.view === 'full')));
+      }
       apply(false);
       const btn = li.querySelector<HTMLButtonElement>('.row-head')!;
       if (btn.getAttribute('aria-expanded') !== 'true') btn.click();

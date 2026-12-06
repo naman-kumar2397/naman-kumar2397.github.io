@@ -31,10 +31,10 @@ data-attribute contract (`data-reveal`, `data-reveal-group`, `data-inview`, `dat
   the native cursor. Fine pointer only, off with reduced motion, native cursor until the script runs
 - `<details>`: animated open/close where supported (`::details-content`), rotating chevrons
 
-**Hero**: staggered "coming online" entrance (status, word-masked name, role, statement, pitch, CTAs, photo);
-portrait entrance on desktop (`src/scripts/portrait.ts`): the photo's own pixels spin as a dotted orb, fly home to
-form it, the real photo fades in and a third of the pixels orbit as a ring (slows to a stop after 10 s, orbits again
-on hover; decided before first paint, safety reveal at 4 s; phones, reduced motion and Save-Data get the plain fade);
+**Hero**: staggered "coming online" entrance (word-masked name, role, status, pitch, CTAs, photo);
+portrait ring on desktop (`src/scripts/portrait.ts`): the photo is sharp from the first frame, and dots sampled from
+its pixels fade in and orbit as a ring outside it, never over the face (slows to a stop after 10 s, orbits again on
+hover; decided before first paint; phones, reduced motion and Save-Data get the plain fade);
 live status dot pulse (only while visible); very slow ambient gradients (paused off-screen); desktop
 cursor glow; subtle photo parallax; CTA sheen
 
@@ -50,53 +50,15 @@ arrow nudges; title morphs from card to project page; diagrams reveal stage by s
 travelling along connectors (only while on screen); node hover highlight
 
 **Git log**: graph draws in when it first scrolls into view; thinking orbs (below) on HEAD and open branches; sliding segmented
-control; filter changes via View Transitions with fade fallback; animated expand of the full log
+control; filter changes via View Transitions with fade fallback. Lives on its own page, `/journey/`
 
-**Skills**: the DevOps loop (`src/components/DevOpsLoop.astro`, `src/scripts/devops-loop.ts`): a pinned particle
+**DevOps loop** (its own page, `/lab/devops-loop/`, linked from Skills; `src/components/DevOpsLoop.astro`, `src/scripts/devops-loop.ts`): a pinned particle
 infinity loop that always flows; scrolling the track lights one stage (brighter orbs on its arc) and its card rises out
 of that stage's orb in 3D, settling inside its half (below the loop on narrow screens); clicking the card shows what I
 did. Pause button (WCAG 2.2.2); pauses off screen; colours from tokens each frame (live light/dark). Without motion it
 is a static list of the eight stages.
 
 **Contact / Footer**: staggered reveals, hover states, underline sweeps.
-
-**Git universe homepage** (`/home-alternate/`, noindex alternate of the home page; `src/pages/home-alternate.astro`,
-`src/components/universe/*`, content picked from `src/data` by `src/lib/universe.ts`, controller `src/scripts/universe.ts`):
-- Mode decided before first paint by an inline gate (`html[data-u]`): `gl` (900px and up, motion allowed, no Save-Data,
-  WebGL2), `flat` (narrower, motion allowed, no Save-Data) or none (static). A safety timeout drops back to static at 4s
-  if the controller never starts.
-- Opening (gl, once per load, about 3s): a terminal types `git log --graph --oneline` and prints the real graph (lanes,
-  `*`, `|`, `/`, `\` and branch-coloured refs from `computeLayout`, newest 10 commits). The 3D scene
-  (`src/scripts/universe-gl.ts`, three.js, dynamic import when the opening starts) measures where each glyph was printed,
-  puts every vertex there on a plane facing the camera, and morphs it to its place in the 3D graph (newest rows first,
-  1.35s) while hashes and messages drift off and the name, role, facts and buttons land. The name is painted (faint) from
-  first paint, so LCP is not delayed. Any key, wheel, touch, click or scroll skips to the end state.
-- Ride (gl): one sticky full-viewport canvas; x = lane, z = time (newest nearest), a gentle y wave. Branches are
-  camera-facing glowing ribbons with forks and merges curved as in the 2D graph and light pulses travelling towards HEAD;
-  commits are instanced billboards shaded as spheres with a halo (merges ringed in the merged branch's colour, HEAD larger
-  and pulsing); 1600 points of star dust; fog in the shaders. Native scroll (no snapping) drives a CatmullRom camera path
-  through the seven stops: a dwell window per stop (camera holds on the key commit, which grows a halo while its branch
-  brightens; the caption is pinned and shown) and a flight between (camera cranes up and widens its field of view
-  slightly, the caption fades; every caption stays in the DOM). After `init` the camera pulls back and the fog clears to
-  show the whole log behind the end card. Damped camera, subtle breathing drift and pointer parallax (fine pointer).
-- HUD: mono readout bottom-left (`HEAD~10^2~3  project/netflix-game-launch  2024`, real revision names, polite live
-  region on stop change), a thin progress line, Pause (WCAG 2.2.2: freezes drift, pulses and twinkle; scroll still flies)
-  and "Skip to resume" top-right. J/K and the arrow keys move between stops while focus is in the ride.
-- Rendering: unlit shader materials only, premultiplied output (additive light on the dark stage, normal blending on the
-  light one), pixel ratio capped at 1.5, `compileAsync` before the first frame, renders only while on screen and visible
-  and only while something moves, disposed on a non-persisted pagehide. A software renderer (SwiftShader, llvmpipe) gets
-  a 0.6 pixel ratio and 30fps, and sustained slow frames step the resolution down. Colours from the tokens, re-read on a
-  colour scheme change.
-- Phones (`flat`, `src/scripts/universe-2d.ts`): a vertical 2D canvas graph on a sticky layer beside large captions;
-  each stop's commit sits level with its caption and the graph draws itself above a reading line as you scroll. Renders
-  on scroll only; no three.js download.
-- Static (no JS, reduced motion, Save-Data, no WebGL2): the printed terminal, the hero, and the seven stops stacked on a
-  CSS rail coloured by branch; no canvas.
-- `npm run check:layout` runs a motion-on pass (1366x768 and 1440x900 with WebGL, 390x844 phone, both schemes): mode,
-  the opening reaching its end state, 7 stop headings, name, facts and resume in the first viewport and fully shown,
-  readout matching the stop at each stop position, captions shown at their stop and never overlapping (also mid-flight),
-  the WebGL scene animating, no horizontal overflow, CLS < 0.05. `npm run check:bundle` allows three.js on this page only
-  through a dynamic import.
 
 **Thinking orbs** (`src/scripts/orbs.ts`, engine from [thinking-orbs](https://github.com/Jakubantalik/thinking-orbs), MIT):
 small dotted canvas animations tinted with the branch colour, used only for live or in-progress work: "working" on HEAD,

@@ -94,14 +94,14 @@ if (!featured?.feature) throw new Error(`Hero: case study "${featuredId}" is mis
   .feat { margin: 14px 0 0; }
   .feat-link {
     display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; max-width: 100%;
-    min-height: 36px; padding: 6px 14px; box-sizing: border-box;
+    min-height: 44px; padding: 6px 14px; box-sizing: border-box;
     font-size: 13px; line-height: 20px; color: var(--text);
     background: color-mix(in srgb, var(--panel) 80%, transparent);
-    border: 1px solid var(--border); border-radius: 18px;
+    border: 1px solid var(--border); border-radius: 22px;
     transition: border-color var(--dur-fast) var(--ease-standard), background-color var(--dur-fast) var(--ease-standard);
   }
   .feat-link:hover { text-decoration: none; border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); background: var(--panel); }
-  .feat-link:focus-visible { outline-offset: 2px; border-radius: 18px; }
+  .feat-link:focus-visible { outline-offset: 2px; border-radius: 22px; }
   .feat-tag { font: 500 12px/20px var(--mono); color: var(--accent); white-space: nowrap; }
   .feat-sep { color: var(--muted); }
   .feat-title { font-weight: 500; min-width: 0; overflow-wrap: anywhere; }

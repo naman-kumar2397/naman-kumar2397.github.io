@@ -1,0 +1,34 @@
+---
+/**
+ * /new: a preview of the next home page ("Aurora Depth"), with an audience toggle
+ * (Recruiter / Technical person). Self-contained under src/components/new/; the live home page
+ * at / is untouched. noindex, canonical → / until it replaces the home page.
+ */
+import NewLayout from '../components/new/NewLayout.astro';
+import Header from '../components/new/Header.astro';
+import Hero from '../components/new/Hero.astro';
+import RecruiterView from '../components/new/RecruiterView.astro';
+import TechnicalView from '../components/new/TechnicalView.astro';
+import Contact from '../components/new/Contact.astro';
+---
+<NewLayout
+  title="Naman Kumar | Lead Site Reliability Engineer (new site)"
+  description="Naman Kumar, Lead SRE in Melbourne: 7+ years running AWS at scale. Results for recruiters, architecture and case studies for engineers."
+>
+  <a class="skip" href="#content">Skip to content</a>
+  <Header />
+  <main>
+    <Hero />
+    <div id="content" class="views" tabindex="-1">
+      <RecruiterView />
+      <TechnicalView />
+    </div>
+    <Contact />
+  </main>
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <p>© Naman Kumar · Melbourne</p>
+      <p><a class="tlink" href="/">Classic site</a> · <a class="tlink" href="/journey/">Career log</a> · <a class="tlink" href="#top">Back to top</a></p>
+    </div>
+  </footer>
+</NewLayout>

@@ -47,17 +47,16 @@ function setAudience(a: Audience) {
   if (status) status.textContent = a === 'technical' ? 'Showing the technical view.' : 'Showing the recruiter view.';
   track(`audience/${a}`, `Audience: ${a}`);
 
-  const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
-  if (motionOK() && typeof doc.startViewTransition === 'function') {
-    doc.startViewTransition(apply);
-  } else {
-    apply();
-    if (motionOK()) {
-      root.classList.remove('switching');
-      void root.offsetWidth;
+  // The state change is always synchronous. Motion is decoration on top, and only starts in a
+  // rendered frame: a browser that renders no frames still switches, it just does not animate.
+  apply();
+  armReveals();
+  if (motionOK()) {
+    root.classList.remove('switching');
+    requestAnimationFrame(() => {
       root.classList.add('switching');
       window.setTimeout(() => root.classList.remove('switching'), 600);
-    }
+    });
   }
 }
 
@@ -139,18 +138,45 @@ function initTilt() {
   }
 }
 
-/** Reveal on scroll. Elements in a hidden view reveal once that view is shown and scrolled to. */
+/**
+ * Reveal on scroll. Hiding is opt-in and self-checking: reveals turn on (html.reveal-on) only
+ * once the observer has proved it delivers, and turn off again if it ever goes quiet after being
+ * (re)armed. So a browser that renders no frames never ends up with invisible sections.
+ */
+let revealIO: IntersectionObserver | null = null;
+let ioTicks = 0;
+function armReveals() {
+  if (!revealIO) return;
+  const pending = [...document.querySelectorAll('.reveal:not(.in)')];
+  const before = ioTicks;
+  // Re-observing makes the observer report every target once: proof that it is running.
+  pending.forEach((el) => { revealIO!.unobserve(el); revealIO!.observe(el); });
+  if (pending.length) window.setTimeout(() => { if (ioTicks === before) root.classList.remove('reveal-on'); }, 1000);
+}
 function initReveal() {
-  if (!root.classList.contains('motion') || !('IntersectionObserver' in window)) {
-    root.classList.remove('motion');
-    return;
-  }
-  const io = new IntersectionObserver((entries) => {
+  if (!motionOK() || !('IntersectionObserver' in window)) return;
+  revealIO = new IntersectionObserver((entries) => {
+    if (ioTicks++ === 0) {
+      // First delivery: the observer works here. Hide what is still below the fold, then reveal
+      // as it scrolls in. Anything already on screen is marked in first, so it never blinks.
+      for (const e of entries) if (e.isIntersecting) e.target.classList.add('in');
+      root.classList.add('reveal-on');
+    }
     for (const e of entries) {
-      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      if (e.isIntersecting) { e.target.classList.add('in'); revealIO!.unobserve(e.target); }
     }
   }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+  armReveals();
+  // Backstop on a plain timer (timers run even where frames and observers stall): anything on
+  // screen that is still waiting to reveal is revealed. The observer is the fast path; this
+  // only guarantees that nothing a reader is looking at can stay invisible.
+  window.setInterval(() => {
+    if (!root.classList.contains('reveal-on')) return;
+    for (const el of document.querySelectorAll<HTMLElement>('.reveal:not(.in)')) {
+      const r = el.getBoundingClientRect();
+      if (r.height && r.top < innerHeight && r.bottom > 0) el.classList.add('in');
+    }
+  }, 400);
 
   // Flow diagrams animate only while on screen.
   const flows = new IntersectionObserver((entries) => {
@@ -170,6 +196,9 @@ function animateCount(el: HTMLElement) {
   const target = parseFloat(num);
   const t0 = performance.now();
   const dur = 1100;
+  // Whatever happens to frames from here on, the true number is back on screen.
+  window.setTimeout(() => { el.textContent = final; }, dur + 200);
+  el.textContent = `${pre}0${post}`;
   const step = (t: number) => {
     const k = Math.min(1, (t - t0) / dur);
     const e = 1 - Math.pow(1 - k, 4);
@@ -190,10 +219,8 @@ function countUp(scope: ParentNode) {
     }
   }, { threshold: 0.6 });
   scope.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => {
-    if (counted.has(el)) return;
-    // Start from zero (same width class of text) so the count-up does not jump backwards.
-    el.textContent = (el.dataset.count ?? '').replace(/\d+(?:\.\d+)?/, '0');
-    countIO!.observe(el);
+    // The real number stays in the DOM until the count actually starts (in a rendered frame).
+    if (!counted.has(el)) countIO!.observe(el);
   });
 }
 

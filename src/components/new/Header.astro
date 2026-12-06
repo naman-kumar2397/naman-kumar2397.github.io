@@ -1,0 +1,26 @@
+---
+/**
+ * Functional layer: the only glass on the page (per /design: Liquid Glass belongs to controls
+ * and navigation, never to content). Holds the audience toggle.
+ */
+---
+<header class="bar" data-track-from="header">
+  <div class="bar-in">
+    <a class="brand" href="#top" aria-label="Naman Kumar, back to top">
+      <span class="mono-mark" aria-hidden="true">NK</span>
+      <span class="brand-name">Naman Kumar</span>
+    </a>
+
+    <div class="seg" role="group" aria-labelledby="seg-label">
+      <span id="seg-label" class="seg-label">I’m a<span class="sr-only">: choose how this page is told</span></span>
+      <div class="seg-track">
+        <span class="seg-thumb" aria-hidden="true"></span>
+        <button type="button" class="seg-btn" data-audience-set="recruiter" aria-pressed="true">Recruiter</button>
+        <button type="button" class="seg-btn" data-audience-set="technical" aria-pressed="false">Technical person</button>
+      </div>
+    </div>
+
+    <a class="btn btn-small btn-primary bar-cta" href="/resume.pdf" download="Naman_Kumar_Resume.pdf">Résumé</a>
+  </div>
+  <p class="sr-only" aria-live="polite" id="audience-status"></p>
+</header>

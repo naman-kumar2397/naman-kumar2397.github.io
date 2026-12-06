@@ -1,0 +1,140 @@
+---
+/**
+ * Recruiter view: outcomes first, plain English, short scannable sections.
+ * Every line restates a fact from src/data/profile.ts or src/data/caseStudies.ts in plain words;
+ * nothing here is new. Keep it that way when editing.
+ */
+import { profile, experience, accolades, education, certification } from '../../data/profile';
+import { caseStudies } from '../../data/caseStudies';
+
+const results = [
+  { value: '20+', unit: 'min', label: 'faster response to the most serious (Sev1) incidents', note: 'Incident automation I co-developed at Cvent.' },
+  { value: '~880M', unit: '', label: 'log events a week moved onto one monitoring platform', note: 'Splunk to Datadog at Cvent.' },
+  { value: '150+', unit: '', label: 'AWS accounts supported', note: 'Across Cvent, AKQA and Latitude Financial Services.' },
+  { value: '10', unit: '', label: 'engineers led, around the clock', note: 'A 24x7 follow-the-sun team covering 80+ AWS accounts.' },
+];
+
+const strengths = [
+  { k: 'Reliability', title: 'Systems that stay up', text: 'Reliability standards, a zero-downtime rollout across 70+ clusters, and co-developed automation that cut Sev1 response time by 20+ minutes.' },
+  { k: 'Leadership', title: 'Teams that deliver', text: 'I lead 10 engineers in a 24x7 follow-the-sun model across Melbourne and India, and have onboarded and mentored 4 engineers.' },
+  { k: 'AI', title: 'Practical AI, safely', text: 'I built Alfred, an AI incident investigator now live in production, and a governed AI gateway used by 30+ developers in its first month.' },
+  { k: 'Cost', title: 'Efficiency that shows', text: 'I kept our deployment platform (Octopus Deploy) at 99.9% availability while cutting its self-hosting costs by 30%, and took manual clicking out of monthly patching.' },
+];
+
+/** Plain-English one-liners for each role, restating its points. */
+const plain: Record<string, string> = {
+  latitude: 'Leads a 10-engineer team keeping 80+ AWS accounts running around the clock. Built two AI tools now live in production: an incident investigator and a secure AI gateway.',
+  cit: 'Moved infrastructure across multiple AWS accounts onto one infrastructure-as-code tool (Terraform) during the iSelect / CompareTheMarket merger.',
+  akqa: 'Reliability lead for a Netflix game launch that reached 50k+ concurrent players in its first 10 minutes. Upgraded monitoring and alerting across all client systems.',
+  cvent: 'Co-developed automation that cut serious-incident response by 20+ minutes and moved ~880M log events a week onto one platform. Mentored 4 new engineers.',
+  infraguard: 'Automated routine server tasks on AWS (scheduled start/stop, updates, SSH key rotation) and built the knowledge base for managing servers across four clouds.',
+};
+
+const work: Record<string, { stat: string; statLabel: string; plain: string }> = {
+  'claude-bedrock-proxy': { stat: '100k+', statLabel: 'requests in month one', plain: 'One secure doorway that lets developers at a regulated financial services company use AI coding tools, with safety checks on every request and costs tracked per person.' },
+  alfred: { stat: 'Live', statLabel: 'in production since September 2026', plain: 'An AI assistant that investigates production incidents across several tools at once and reports one timeline and root cause. I designed and built it.' },
+  'observability-migrations': { stat: '~880M', statLabel: 'log events a week', plain: 'Moved two companies’ logs onto one monitoring platform (~880M and 20M+ events a week), so problems are found faster from a single place.' },
+  'netflix-game-launch': { stat: '50k+', statLabel: 'players in 10 minutes', plain: 'Led reliability for a Netflix game launch, designing the infrastructure that handled 50k+ concurrent players in its first 10 minutes.' },
+};
+const order = ['claude-bedrock-proxy', 'alfred', 'observability-migrations', 'netflix-game-launch'];
+const studies = order.map((id) => caseStudies.find((c) => c.id === id)!).filter(Boolean);
+---
+<div data-view="recruiter" class="view">
+  <section id="results" class="sec" aria-labelledby="results-h">
+    <div class="wrap">
+      <header class="sec-head reveal">
+        <p class="kicker">Results at a glance</p>
+        <h2 id="results-h" class="title">Four numbers worth knowing.</h2>
+      </header>
+      <ul class="results" role="list">
+        {results.map((r, i) => (
+          <li class="result reveal" style={`--d:${i}`}>
+            <span class="r-value"><span class="count" data-count={r.value}>{r.value}</span>{r.unit && <span class="r-unit">{r.unit}</span>}</span>
+            <span class="r-label">{r.label}</span>
+            <span class="r-note">{r.note}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section id="strengths" class="sec" aria-labelledby="strengths-h">
+    <div class="wrap">
+      <header class="sec-head reveal">
+        <p class="kicker">What I bring</p>
+        <h2 id="strengths-h" class="title">Reliability, leadership and practical AI.</h2>
+      </header>
+      <ul class="tiles" role="list">
+        {strengths.map((s, i) => (
+          <li class="tile reveal" style={`--d:${i}`}>
+            <span class="tile-k">{s.k}</span>
+            <h3 class="tile-t">{s.title}</h3>
+            <p class="tile-p">{s.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section id="work" class="sec" aria-labelledby="work-h">
+    <div class="wrap">
+      <header class="sec-head reveal">
+        <p class="kicker">Selected work</p>
+        <h2 id="work-h" class="title">Four projects, four outcomes.</h2>
+      </header>
+      <ul class="work" role="list">
+        {studies.map((c, i) => (
+          <li class="reveal" style={`--d:${i}`}>
+            <a class="work-card lift" href={`/projects/${c.id}/`} data-track-from="new-recruiter">
+              <span class="w-stat">{work[c.id].stat}</span>
+              <span class="w-stat-l">{work[c.id].statLabel}</span>
+              <span class="w-title">{c.title}</span>
+              <span class="w-ctx">{c.context}</span>
+              <span class="w-plain">{work[c.id].plain}</span>
+              <span class="w-more">Read the case study <span class="arrow" aria-hidden="true">→</span></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section id="career" class="sec" aria-labelledby="career-h">
+    <div class="wrap">
+      <header class="sec-head reveal">
+        <p class="kicker">Career</p>
+        <h2 id="career-h" class="title">{profile.years} years, five roles.</h2>
+      </header>
+      <ol class="career" role="list">
+        {experience.map((r, i) => (
+          <li class="c-row reveal" style={`--d:${i}`}>
+            <span class="c-when">{r.period}</span>
+            <div class="c-body">
+              <h3 class="c-title">{r.title}</h3>
+              <p class="c-org">{r.employer}{r.client && <> · for {r.client}</>}</p>
+              <p class="c-plain">{plain[r.branch]}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section id="recognition" class="sec" aria-labelledby="rec-h">
+    <div class="wrap">
+      <header class="sec-head reveal">
+        <p class="kicker">Recognition</p>
+        <h2 id="rec-h" class="title">Awards and credentials.</h2>
+      </header>
+      <div class="rec reveal">
+        <ul class="rec-list" role="list">
+          {accolades.map((a) => <li>{a}</li>)}
+        </ul>
+        <ul class="rec-list rec-cred" role="list">
+          <li><span class="rec-k">Certification</span>{certification}</li>
+          <li><span class="rec-k">Education</span>{education}</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</div>

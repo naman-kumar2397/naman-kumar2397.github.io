@@ -1,0 +1,26 @@
+---
+import { profile } from '../../data/profile';
+---
+<section id="contact" class="sec contact" aria-labelledby="contact-h">
+  <div class="wrap">
+    <div class="contact-card reveal">
+      <p class="kicker">
+        <span data-view="recruiter">Contact</span>
+        <span data-view="technical" class="mono">$ mail naman</span>
+      </p>
+      <h2 id="contact-h" class="title contact-t">
+        <span data-view="recruiter">Hiring for reliability? Let’s talk.</span>
+        <span data-view="technical">Want to go deeper on any of this?</span>
+      </h2>
+      <p class="contact-p">
+        <span data-view="recruiter">Based in {profile.location}. The résumé has the full detail; email is the fastest way to reach me.</span>
+        <span data-view="technical">Happy to talk architecture, observability or AI operations. Based in {profile.location}.</span>
+      </p>
+      <div class="ctas ctas-center">
+        <a class="btn btn-primary btn-large" href={`mailto:${profile.email}`}>Email {profile.email}</a>
+        <a class="btn btn-large" href="/resume.pdf" download="Naman_Kumar_Resume.pdf">Download résumé <span class="btn-meta">PDF</span></a>
+        <a class="btn btn-large btn-plain" href={profile.linkedin} rel="noopener">LinkedIn <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </div>
+</section>

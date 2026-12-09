@@ -1,9 +1,10 @@
 ---
 /* Print-first resume. `npm run resume:pdf` renders this page to public/resume.pdf. */
 import { GOATCOUNTER, pixel } from '../lib/analytics';
+import { profileSummary, yearsOfExperience } from '../lib/years';
 import { accolades, certification, education, experience, profile, projects, resumeSkills as skills } from '../data/profile';
 
-const resumeDescription = `Resume of ${profile.name}, Lead SRE in Melbourne: 7+ years of SRE on AWS, observability, infrastructure as code and incident automation.`;
+const resumeDescription = `Resume of ${profile.name}, Lead SRE in Melbourne: ${yearsOfExperience()} years of SRE on AWS, observability, infrastructure as code and incident automation.`;
 
 // The resume page is about the same #person the home page defines.
 const site = Astro.site!.toString();
@@ -65,7 +66,7 @@ const orgLine = (r: (typeof experience)[number]) => {
         </p>
       </header>
 
-      <section><h2>Summary</h2><p>{profile.summary}</p></section>
+      <section><h2>Summary</h2><p>{profileSummary()}</p></section>
 
       <section>
         <h2>Skills</h2>

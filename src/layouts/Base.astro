@@ -4,6 +4,7 @@ import { mdPath } from '../lib/markdown';
 import { sitemapPaths } from '../lib/sitemap';
 import { publishedPosts } from '../lib/writing';
 import { GOATCOUNTER, pixel } from '../lib/analytics';
+import { yearsOfExperience } from '../lib/years';
 
 interface Props {
   title: string;
@@ -27,7 +28,7 @@ interface Props {
 }
 const {
   title,
-  description = 'Naman Kumar, Lead SRE in Melbourne: 7+ years running AWS at scale. Observability, infrastructure as code, incident automation and AI-assisted operations.',
+  description = `Naman Kumar, Lead SRE in Melbourne: ${yearsOfExperience()} years running AWS at scale. Observability, infrastructure as code, incident automation and AI-assisted operations.`,
   noindex = false,
   jsonLd,
   ogType = 'profile',
@@ -103,6 +104,8 @@ const markdown = sitemapPaths(await publishedPosts()).includes(Astro.url.pathnam
       import { initCursor } from '../scripts/cursor';
       import { whenIdle } from '../scripts/motion';
       import { initTracking } from '../scripts/track';
+      import { initYears } from '../scripts/years';
+      initYears();
       initTracking();
       initMotion();
       // The custom pointer is not needed for first paint: start it once the main thread is idle.

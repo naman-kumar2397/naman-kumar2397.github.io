@@ -5,6 +5,7 @@
 import { caseStudies, type CaseStudy } from '../data/caseStudies.ts';
 import { accolades, capabilities, certification, education, experience, profile, projects, resumeSkills, type Role } from '../data/profile.ts';
 import { isoDay, longDay, postPath, readingMinutes, type WritingPost } from './posts.ts';
+import { profileSummary, yearsOfExperience } from './years.ts';
 import { branches, commits, type Branch } from '../data/journey.ts';
 import { loopStages } from '../data/devopsLoop.ts';
 
@@ -35,7 +36,7 @@ ${profile.role} · ${profile.location}, Australia
 
 ${profile.pitch}
 
-${section('Summary', profile.summary)}
+${section('Summary', profileSummary())}
 ${section('Key numbers', list(profile.metrics.map((m) => `**${m.value}** ${m.label}: ${m.context}`)))}
 ${section('Experience', experience.map((r) => `- **${r.title}**, ${orgLine(r)}, ${r.period}: ${r.headline}`).join('\n') + `\n\nFull detail: [resume](${abs('/resume.md')})`)}
 ${section('Case studies', caseStudies.map((c) => `- ${c.feature ? `[${c.title}](${abs(mdPath(`/projects/${c.id}/`))})` : `**${c.title}**`} (${c.context}): ${c.headline}`).join('\n'))}
@@ -52,7 +53,7 @@ export function resumeMd(): string {
 
 ${profile.role} · ${profile.location}, Australia · ${profile.email} · ${profile.linkedin}
 
-${section('Summary', profile.summary)}
+${section('Summary', profileSummary())}
 ${section('Experience', roles)}
 ${section('Skills', list(resumeSkills.map((s) => `**${s.group}**: ${s.items.join(', ')}`)))}
 ${section('Projects', list(projects.map((p) => `**${p.name}**: ${p.text}${p.links ? ` (${p.links.map((l) => `[${l.label}](${l.href})`).join(', ')})` : ''}`)))}
@@ -141,7 +142,7 @@ ${profile.name}, ${profile.role} · ${dates} · ${readingMinutes(p.body)} min re
 export function llmsTxt(posts: WritingPost[] = []): string {
   return `# ${profile.name}
 
-> ${profile.role} in ${profile.location}, Australia, with 7+ years running AWS at scale: site reliability, observability, infrastructure as code, incident automation and AI-assisted operations. Currently Lead SRE at ${profile.current.employer}.
+> ${profile.role} in ${profile.location}, Australia, with ${yearsOfExperience()} years running AWS at scale: site reliability, observability, infrastructure as code, incident automation and AI-assisted operations. Currently Lead SRE at ${profile.current.employer}.
 
 Every claim on this site is taken from his resume. Contact: ${profile.email} or ${profile.linkedin}.
 

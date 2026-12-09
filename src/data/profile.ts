@@ -7,15 +7,14 @@ export const profile = {
   name: 'Naman Kumar',
   role: 'Lead Site Reliability Engineer',
   location: 'Melbourne, VIC',
-  /** Years in production engineering (since Jan 2019); shown in the hero subtitle. */
-  years: '7+',
   email: 'naman.kumar2397@gmail.com',
   linkedin: 'https://www.linkedin.com/in/-namankumar/',
   /** Used only in structured data (sameAs), not shown on the page. */
   github: 'https://github.com/naman-kumar2397',
   linkedinLabel: 'linkedin.com/in/-namankumar',
+  /** `{years}` is filled in at build time by `profileSummary()` in src/lib/years.ts. */
   summary:
-    'Lead Site Reliability Engineer with 7+ years of hands-on experience designing, scaling and automating large-scale distributed systems across 150+ AWS accounts at Cvent, AKQA and Latitude Financial Services. Currently leading a team of 10 engineers supporting 80+ AWS accounts for a major financial services client. Proven track record in cutting incident response times, consolidating observability platforms, and moving ClickOps estates to Infrastructure as Code. Now focused on AI-driven operations, including LLM-powered incident tooling and secure enterprise adoption of Claude on AWS Bedrock.',
+    'Lead Site Reliability Engineer with {years} years of hands-on experience designing, scaling and automating large-scale distributed systems across 150+ AWS accounts at Cvent, AKQA and Latitude Financial Services. Currently leading a team of 10 engineers supporting 80+ AWS accounts for a major financial services client. Proven track record in cutting incident response times, consolidating observability platforms, and moving ClickOps estates to Infrastructure as Code. Now focused on AI-driven operations, including LLM-powered incident tooling and secure enterprise adoption of Claude on AWS Bedrock.',
   /** Metadata only (not shown in the hero). */
   headline: 'Engineering reliable, scalable and observable systems at production scale.',
   /** Hero copy: kept short; every claim is on the resume. */

@@ -5,6 +5,7 @@ import photo from '../assets/profile.jpg';
 import { profile } from '../data/profile';
 import { branches } from '../data/journey';
 import { caseStudies } from '../data/caseStudies';
+import { START_MONTH, yearsOfExperience } from '../lib/years';
 
 // Featured link under the CTAs: the newest flagship case study, titled from its data.
 const featuredId = 'claude-bedrock-proxy';
@@ -16,7 +17,7 @@ if (!featured?.feature) throw new Error(`Hero: case study "${featuredId}" is mis
   <div class="container hero-in">
     <div class="copy">
       <h1 id="hero-name">{profile.name.split(' ').map((w, i) => (<>{i > 0 && ' '}<span class="w"><span class="wi" style={`--i:${i}`}>{w}</span></span></>))}</h1>
-      <p class="role">{profile.role} <span class="muted loc"><span class="dot" aria-hidden="true">· </span>{profile.years} years · {profile.location}</span></p>
+      <p class="role">{profile.role} <span class="muted loc"><span class="dot" aria-hidden="true">· </span><span data-years-since={START_MONTH}>{yearsOfExperience()}</span> years · {profile.location}</span></p>
       <p class="status">
         <span class="ref"><span class="live" aria-hidden="true"></span>HEAD -&gt; {branches.latitude.name}</span>
         <span class="muted">{profile.current.role} at {profile.current.employer}, for client {profile.current.client}</span>

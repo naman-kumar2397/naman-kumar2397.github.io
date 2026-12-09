@@ -226,6 +226,23 @@ export const branches = {
     ],
     stack: ['aws-bedrock', 'aws-lambda', 'claude', 'openai', 'guardrails', 'terraform'],
   },
+  golden: {
+    name: 'project/buildkite-golden-ami',
+    type: 'project',
+    label: 'Golden AMI',
+    parent: 'latitude',
+    colour: 'green',
+    title: 'Re-platforming a 68-queue CI fleet',
+    org: 'Latitude Financial Services (client, via Viable Solutions and Synechron)',
+    period: 'Jul 2026 – Dec 2026',
+    highlights: [
+      '68 Buildkite queues across 41 AWS accounts moved to one CrowdStrike-instrumented Amazon Linux 2023 Golden AMI',
+      'IMDSv2 enforced on every agent; 7 AMI versions down to 1',
+      'New Terraform pipeline: every account planned, each apply behind its own gate, proven by AMI verification and a canary build',
+      'Zero production impact across two change windows, including PCI-scoped accounts',
+    ],
+    stack: ['ec2-image-builder', 'service-catalog', 'terraform', 'buildkite', 'crowdstrike', 'imdsv2'],
+  },
 } satisfies Record<string, Branch>;
 
 export type BranchId = keyof typeof branches;
@@ -388,6 +405,16 @@ export const commits: (Commit & { branch: BranchId; source?: BranchId })[] = [
     body: 'Migrated 20M+ log events per week from Sumo Logic to Datadog, including Grok parsing pipelines for payment logs and transaction-orphan detection monitors, for single-pane dashboards and lower MTTR.',
   },
   {
+    branch: 'golden', kind: 'branch', date: 'Jul 2026',
+    message: 'Golden AMI: fix the AMI factory, add a hardened Buildkite image',
+    body: 'Fixed an AMI factory that had failed 54 builds in a row, and added a Buildkite Golden AMI pipeline on Amazon Linux 2023 with CrowdStrike Falcon.',
+  },
+  {
+    branch: 'golden', kind: 'commit', date: 'Jul 2026',
+    message: 'feat: fleet as code, one Terraform pipeline for every CI queue',
+    body: 'Template moved across 28 upstream Elastic CI releases with IMDSv2 required. A new Terraform repository imports every queue, plans every account and gates each apply separately.',
+  },
+  {
     branch: 'ai', kind: 'commit', date: '',
     message: 'feat: dependency graph for pull-request blast radius',
     body: 'A deterministic dependency graph decides what a change reaches; the model maps the diff, ranks risk and explains it. Every report declares its blind spots.',
@@ -404,6 +431,11 @@ export const commits: (Commit & { branch: BranchId; source?: BranchId })[] = [
     body: 'Side project, live on the Chrome Web Store: a Manifest V3 extension that plays a distinct chime when a Buildkite build passes, fails or is blocked on input, and auto-watches builds you trigger.',
   },
   {
+    branch: 'golden', kind: 'commit', date: 'Sep 2026',
+    message: 'test: canary build after every apply; non-production complete',
+    body: 'Sandbox and non-production complete, with a real canary build on every queue after each apply. Jobs placed 43.5% faster on the new AMI.',
+  },
+  {
     branch: 'bedrock', kind: 'branch', date: 'Sep 2026',
     message: 'AI gateway: control baseline from the AI security assessment',
     body: 'Turned an internal AI security assessment into a Terraform control baseline: customer-managed KMS key, encrypted invocation logging with PII masked in log views, a guardrail, private VPC endpoints and security alarms.',
@@ -412,6 +444,11 @@ export const commits: (Commit & { branch: BranchId; source?: BranchId })[] = [
     branch: 'bedrock', kind: 'commit', date: 'Oct 2026',
     message: 'feat: OpenAI-to-Bedrock Converse proxy with streaming',
     body: 'Translated the OpenAI chat-completions API into Bedrock Converse and back, including tool calling, image input and 1M-token context. Added response streaming through API Gateway and Lambda Web Adapter for long agentic sessions.',
+  },
+  {
+    branch: 'golden', kind: 'commit', date: 'Oct 2026',
+    message: 'release: production in two change windows, zero impact',
+    body: '20 accounts and 27 queues, including PCI-scoped accounts, in risk-ordered batches. A latent IMDSv1 dependency found the next day was fixed across six repositories the same day.',
   },
   {
     branch: 'latitude', kind: 'commit', date: '',
@@ -433,5 +470,11 @@ export const commits: (Commit & { branch: BranchId; source?: BranchId })[] = [
     branch: 'latitude', kind: 'merge', source: 'bedrock', date: 'Nov 2026',
     message: "Merge branch 'project/claude-bedrock-proxy': live in production",
     body: "Merge branch 'project/claude-bedrock-proxy' into work/latitude\n\nA governed AI gateway on Amazon Bedrock, serving GitHub Copilot, Claude Code, Xcode and Android Studio, with a server-side guardrail on every request, a model allow-list and per-developer keys.",
+  },
+  {
+    highlight: true,
+    branch: 'latitude', kind: 'merge', source: 'golden', date: 'Dec 2026',
+    message: "Merge branch 'project/buildkite-golden-ami': 68 of 68 queues",
+    body: "Merge branch 'project/buildkite-golden-ami' into work/latitude\n\nAll 68 Buildkite queues across 41 AWS accounts on a CrowdStrike-instrumented Golden AMI with IMDSv2 enforced, managed as code.",
   },
 ];

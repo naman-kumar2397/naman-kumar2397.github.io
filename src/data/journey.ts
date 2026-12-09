@@ -239,7 +239,7 @@ export const branches = {
       '68 Buildkite queues across 41 AWS accounts moved to one CrowdStrike-instrumented Amazon Linux 2023 Golden AMI',
       'IMDSv2 enforced on every agent; 7 AMI versions down to 1',
       'New Terraform pipeline: every account planned, each apply behind its own gate, proven by AMI verification and a canary build',
-      'Zero production impact across two change windows, including PCI-scoped accounts',
+      'Zero production impact across two change windows',
     ],
     stack: ['ec2-image-builder', 'service-catalog', 'terraform', 'buildkite', 'crowdstrike', 'imdsv2'],
   },
@@ -448,7 +448,7 @@ export const commits: (Commit & { branch: BranchId; source?: BranchId })[] = [
   {
     branch: 'golden', kind: 'commit', date: 'Oct 2026',
     message: 'release: production in two change windows, zero impact',
-    body: '20 accounts and 27 queues, including PCI-scoped accounts, in risk-ordered batches. A latent IMDSv1 dependency found the next day was fixed across six repositories the same day.',
+    body: '20 accounts and 27 queues in risk-ordered batches. A latent IMDSv1 dependency found the next day was fixed across six repositories the same day.',
   },
   {
     branch: 'latitude', kind: 'commit', date: '',

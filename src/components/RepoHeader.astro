@@ -14,19 +14,21 @@ const { commitCount, projectCount, path = [], current } = Astro.props;
 const onHome = path.length === 0;
 const base = onHome ? '' : '/';
 const postCount = (await publishedPosts()).length;
-const tabs: { href: string; label: string; count?: number }[] = [
+// Home-page sections first, then the pages of their own after a divider, each marked with a
+// page icon, so a visitor can tell "jump down this page" from "open another page".
+const tabs: { href: string; label: string; count?: number; page?: boolean }[] = [
   { href: `${base}#top`, label: 'Overview' },
   { href: `${base}#experience`, label: 'Experience' },
   { href: `${base}#projects`, label: 'Projects', count: projectCount },
-  // A page of its own rather than a home-page section, so a path link everywhere. Hidden until
-  // the first post is published, so visitors never meet an empty section. No count badge: a
-  // small number advertises how little is there.
-  ...(postCount > 0 ? [{ href: '/writing/', label: 'Writing' }] : []),
   { href: `${base}#skills`, label: 'Skills' },
-  // The career log is a page of its own, like Writing.
-  { href: '/journey/', label: 'Journey', count: commitCount },
   { href: `${base}#contact`, label: 'Contact' },
+  // The career log is a page of its own.
+  { href: '/journey/', label: 'Journey', count: commitCount, page: true },
+  // Hidden until the first post is published, so visitors never meet an empty section. No count
+  // badge: a small number advertises how little is there.
+  ...(postCount > 0 ? [{ href: '/writing/', label: 'Writing', page: true }] : []),
 ];
+const firstPage = tabs.findIndex((t) => t.page);
 const isCurrent = (label: string, i: number) => (onHome ? i === 0 : label === current);
 ---
 <header class="topbar">
@@ -38,23 +40,24 @@ const isCurrent = (label: string, i: number) => (onHome ? i === 0 : label === cu
           <path d="M4 4.6v6.8M12 6.6c0 3-8 2-8 5" />
         </svg>
       </span>
-      <span class="crumb"><span class="owner">naman-kumar</span> <span class="slash">/</span> {onHome ? <b>journey</b> : <span class="owner">journey</span>}{path.map((seg, i) => <> <span class="slash">/</span> {i === path.length - 1 ? <b>{seg}</b> : <span class="owner">{seg}</span>}</>)}</span>
+      <span class="crumb"><span class="owner">naman-kumar</span> <span class="slash">/</span> {onHome ? <b>career</b> : <span class="owner">career</span>}{path.map((seg, i) => <> <span class="slash">/</span> {i === path.length - 1 ? <b>{seg}</b> : <span class="owner">{seg}</span>}</>)}</span>
     </a>
-    <span class="pill">Public</span>
     <span class="sp"></span>
     <nav class="actions" aria-label="Quick links">
-      <a class="btn btn-lg" href="/resume.pdf" download="Naman_Kumar_Resume.pdf">Resume (PDF)</a>
+      {/* On the home page the hero already offers the resume as its primary action. */}
+      {!onHome && <a class="btn btn-lg" href="/resume.pdf" download="Naman_Kumar_Resume.pdf">Resume (PDF)</a>}
       <a class="btn btn-lg" href={profile.linkedin} rel="noopener">LinkedIn</a>
     </nav>
   </div>
 </header>
 <nav class="tabs" aria-label="Sections">
   <div class="container tabs-in">
-    {tabs.map((t, i) => (
-      <a class="tab" href={t.href} aria-current={isCurrent(t.label, i) ? (onHome ? 'true' : 'page') : undefined}>
-        {t.label}{t.count !== undefined && <span class="count"><span class="sr-only">(</span>{t.count}<span class="sr-only"> items)</span></span>}
+    {tabs.map((t, i) => (<>
+      {i === firstPage && <span class="tab-sep" aria-hidden="true"></span>}
+      <a class:list={['tab', t.page && 'tab-page']} href={t.href} aria-current={isCurrent(t.label, i) ? (onHome ? 'true' : 'page') : undefined}>
+        {t.page && <svg class="pg" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 1.75C2 .784 2.784 0 3.75 0h6.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v9.586A1.75 1.75 0 0 1 13.25 16h-9.5A1.75 1.75 0 0 1 2 14.25Zm1.75-.25a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h9.5a.25.25 0 0 0 .25-.25V6h-2.75A1.75 1.75 0 0 1 9 4.25V1.5Zm6.75.062V4.25c0 .138.112.25.25.25h2.688Z"/></svg>}{t.label}{t.count !== undefined && <span class="count"><span class="sr-only">(</span>{t.count}<span class="sr-only"> items)</span></span>}{t.page && <span class="sr-only"> (separate page)</span>}
       </a>
-    ))}
+    </>))}
     <span class="indicator" aria-hidden="true"></span>
   </div>
 </nav>
@@ -70,7 +73,6 @@ const isCurrent = (label: string, i: number) => (onHome ? i === 0 : label === cu
   .owner { color: var(--text); }
   .slash { color: var(--muted); }
   .crumb b { font-weight: 600; }
-  .pill { font-size: 12px; font-weight: 500; line-height: 18px; border: 1px solid var(--border); border-radius: 2em; padding: 0 7px; color: var(--muted); flex: none; }
   .sp { flex: 1; }
   .actions { display: none; gap: 8px; }
 
@@ -102,6 +104,8 @@ const isCurrent = (label: string, i: number) => (onHome ? i === 0 : label === cu
   .indicator.animate { transition: transform var(--dur-normal) var(--ease-spring); }
   .tabs-in.has-indicator .tab[aria-current] { border-bottom-color: transparent; }
   .tabs-in.has-indicator .tab[aria-current]:hover { border-bottom-color: transparent; }
+  .tab-sep { flex: none; align-self: center; width: 1px; height: 20px; margin: 0 8px; background: var(--border); }
+  .pg { color: var(--muted); flex: none; }
   .count { background: var(--border-muted); border-radius: 2em; padding: 0 6px; font-size: 12px; font-weight: 500; line-height: 18px; }
   @media (min-width: 640px) { .actions { display: flex; } }
 </style>

@@ -38,7 +38,7 @@ npm run assets   # builds, then renders /resume -> public/resume.pdf and /og -> 
 
 ## Page structure
 
-Overview (hero + metrics) · Experience · Projects (case studies) · Writing (its own pages under `/writing/`) · Journey (git log with Highlights/Full history and filters) · Skills · Contact. Everything renders without JavaScript; JS adds the graph, the curated view and filters.
+Home-page sections: Overview (hero + metrics) · Experience · Projects (case studies) · Skills · Contact. Then, after a divider and marked with a page icon, the pages of their own: Journey (git log with Highlights/Full history and filters) · Writing (under `/writing/`). Everything renders without JavaScript; JS adds the graph, the curated view and filters.
 
 Motion: see [docs/MOTION.md](docs/MOTION.md) for the motion tokens, controller contract and inventory.
 

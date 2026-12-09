@@ -92,7 +92,9 @@ function initReveal() {
   const io = new IntersectionObserver(
     (entries) => {
       for (const e of entries) {
-        if (!e.isIntersecting) continue;
+        // Also reveal anything already above the viewport (an anchor jump or a restored scroll
+        // position skipped past it), so scrolling back up never finds an empty gap.
+        if (!e.isIntersecting && e.boundingClientRect.bottom > 0) continue;
         const el = e.target as HTMLElement;
         io.unobserve(el);
         if (el.hasAttribute('data-reveal-group')) revealGroup(el);

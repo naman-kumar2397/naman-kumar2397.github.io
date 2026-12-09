@@ -1,35 +1,29 @@
 ---
-// "Files changed": the roles as a pull request's diff. A sticky file tree on the left, one file
-// card per role on the right. Each card shows the two strongest points as added lines; the rest
-// sit behind "Expand N more lines". Without JavaScript every line is visible and the controls
-// that need script (filter, Viewed, Expand) are not rendered visible.
+// "Roles": one card per role, styled after a pull request's diff, with a sticky role list on the
+// left. Each card leads with plain facts (title, company, dates, a one-line summary) and the two
+// strongest points; the rest sit behind "Show N more". Without JavaScript every point is visible
+// and the controls that need script (filter, Show more) are not rendered visible.
 import CompanyLogo from './CompanyLogo.astro';
 import { VISIBLE_LINES, type RoleView } from '../lib/experience';
 
 interface Props { roles: RoleView[] }
 const { roles } = Astro.props;
 
-// Diff-stat blocks, GitHub style: up to five, one per ~2 lines.
-const blocks = (n: number) => {
-  const g = Math.min(5, Math.max(1, Math.round(n / 2)));
-  return Array.from({ length: 5 }, (_, i) => i < g);
-};
 const expandable = roles.filter((r) => r.ranked.length > VISIBLE_LINES).length;
 ---
 <div class="layout">
   <aside class="side tree" aria-label="Roles" data-reveal="fade">
     <label class="filter-wrap js-only">
       <span class="sr-only">Filter roles</span>
-      <input class="filter" type="text" placeholder="Filter roles, tools, numbers…" autocomplete="off" spellcheck="false" />
+      <input class="filter" type="text" placeholder="Filter by company, tool, number…" autocomplete="off" spellcheck="false" />
     </label>
-    <div class="dir"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.22.78 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"/></svg><span>work/</span></div>
+    <div class="dir"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.22.78 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"/></svg><span>Roles</span></div>
     <ul class="tree-list">
       {roles.map((r, i) => (
         <li data-tree={r.id} style={`--c:${r.colour}`}>
           <a href={`#${r.id}`} class:list={[i === 0 && 'on']} aria-current={i === 0 ? 'location' : undefined}>
             <CompanyLogo branch={r.branch} />
-            <span class="nm">{r.file}<small>{r.period}</small></span>
-            <span class="st"><span class="sr-only">{r.points.length} points: </span><span aria-hidden="true">+{r.points.length}</span></span>
+            <span class="nm">{r.company}<small>{r.period}</small></span>
           </a>
         </li>
       ))}
@@ -38,13 +32,12 @@ const expandable = roles.filter((r) => r.ranked.length > VISIBLE_LINES).length;
   </aside>
 
   <div class="main">
-    <div class="toolbar js-only">
-      <span class="prog" role="status">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="var(--border)" stroke-width="2" /><circle data-ring cx="8" cy="8" r="6" fill="none" stroke="var(--open-bg)" stroke-width="2" stroke-dasharray="0 37.7" transform="rotate(-90 8 8)" /></svg>
-        <span data-viewed>0 / {roles.length} viewed</span>
-      </span>
-      {expandable > 0 && <button type="button" id="xp-expand-all" aria-expanded="false">Expand all</button>}
-    </div>
+    {expandable > 0 && (
+      <div class="toolbar js-only">
+        <span>{roles.length} roles, most recent first</span>
+        <button type="button" id="xp-expand-all" aria-expanded="false">Show all points</button>
+      </div>
+    )}
 
     <div class="files">
       {roles.map((r) => {
@@ -53,22 +46,20 @@ const expandable = roles.filter((r) => r.ranked.length > VISIBLE_LINES).length;
         return (
           <article class="file" id={r.id} data-file aria-labelledby={`${r.id}-title`} style={`--c:${r.colour}`} data-reveal="card">
             <div class="fh">
-              <span class="chev" aria-hidden="true">▾</span>
               <CompanyLogo branch={r.branch} />
-              <span class="path">{r.ref}.md</span>
-              <span class="dstat"><span aria-hidden="true">+{r.points.length}</span><span class="blk" aria-hidden="true">{blocks(r.points.length).map((on) => <i class:list={[on && 'add']}></i>)}</span></span>
+              <span class="path">{r.company}</span>
+              <span class="dstat">{r.points.length} achievements</span>
               <span class="sp"></span>
-              <label class="chk js-only"><input type="checkbox" /> Viewed<span class="sr-only"> {r.title}, {r.period}</span></label>
+              <span class="per mono">{r.period}</span>
             </div>
             <div class="fb">
               <div class="rolehead">
                 <h4 id={`${r.id}-title`}>{r.title}</h4>
                 {r.current && <span class="cur">Current</span>}
-                <span class="per mono">{r.period}</span>
                 <p class="org">{org}</p>
                 <ul class="chips" aria-label="Scope">{r.scope.map((s) => <li class="chip">{s}</li>)}</ul>
               </div>
-              <div class="hunk" aria-hidden="true"><span class="g">⋯</span><span>@@ -0,0 +1,{r.points.length} @@ {r.headline}</span></div>
+              <p class="hunk"><span class="g" aria-hidden="true">⋯</span><span>{r.headline}</span></p>
               <ul class="lines" id={`${r.id}-lines`}>
                 {r.ranked.map((p, k) => (
                   <li class:list={['ln', p.top && 'top', k >= VISIBLE_LINES && 'more']}>
@@ -80,7 +71,7 @@ const expandable = roles.filter((r) => r.ranked.length > VISIBLE_LINES).length;
               </ul>
               {more > 0 && (
                 <button type="button" class="expand js-only" data-expand data-more={more} aria-expanded="false" aria-controls={`${r.id}-lines`}>
-                  <span class="g" aria-hidden="true">↕</span><span class="lbl">Expand {more} more line{more > 1 ? 's' : ''}</span>
+                  <span class="g" aria-hidden="true">↕</span><span class="lbl">Show {more} more</span>
                 </button>
               )}
               <p class="tools"><span class="sr-only">Key platforms: </span>{r.stack.join(' · ')}</p>
@@ -122,38 +113,24 @@ const expandable = roles.filter((r) => r.ranked.length > VISIBLE_LINES).length;
   .tree li a.on::before { content: ''; position: absolute; left: 0; top: 6px; bottom: 6px; width: 3px; border-radius: 2px; background: var(--accent); }
   .nm { flex: 1; min-width: 0; line-height: 1.35; }
   .nm small { display: block; color: var(--muted); font: 11px/1.4 var(--mono); }
-  .st { font: 12px var(--mono); color: var(--add-fg); }
-  .tree li.viewed .nm { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--border); }
   .none { margin: 8px; color: var(--muted); font-size: 13px; }
 
   /* toolbar */
   .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 0 12px; font-size: 13px; color: var(--muted); }
-  .prog { display: inline-flex; align-items: center; gap: 6px; }
-  .prog svg { width: 16px; height: 16px; }
-  .prog circle[data-ring] { transition: stroke-dasharray var(--dur-normal) var(--ease-standard); }
-  .toolbar button, .chk {
+  .toolbar button {
     font: 500 12px/20px var(--sans); color: var(--text); background: var(--btn-bg);
     border: 1px solid var(--border); border-radius: 6px; padding: 5px 12px; min-height: 32px; cursor: pointer;
     transition: background-color var(--dur-fast) var(--ease-standard);
   }
-  .toolbar button:hover, .chk:hover { background: var(--btn-hover); }
+  .toolbar button:hover { background: var(--btn-hover); }
 
   /* file cards */
   .files { display: flex; flex-direction: column; gap: 16px; }
   .file { border: 1px solid var(--border); border-radius: 6px; overflow: clip; scroll-margin-top: var(--header-h); background: var(--bg); }
   .fh { position: sticky; top: var(--header-h); z-index: 5; display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--panel); border-bottom: 1px solid var(--border); min-width: 0; }
-  .fh .chev { display: inline-block; color: var(--muted); transition: rotate var(--dur-normal) var(--ease-standard); }
-  .file.viewed .fh .chev { rotate: -90deg; }
-  .file.viewed .fh { border-bottom-color: transparent; }
-  .file.viewed .fb { display: none; }
-  .path { font: 600 13px var(--mono); min-width: 0; overflow-wrap: anywhere; }
+  .path { font-weight: 600; font-size: 14px; min-width: 0; overflow-wrap: anywhere; }
   .sp { flex: 1; }
-  .dstat { display: inline-flex; align-items: center; gap: 6px; font: 12px var(--mono); color: var(--add-fg); white-space: nowrap; }
-  .blk { display: inline-flex; gap: 1px; }
-  .blk i { width: 8px; height: 8px; border-radius: 1px; background: var(--border-muted); }
-  .blk i.add { background: var(--add-fg); }
-  .chk { display: inline-flex; align-items: center; gap: 6px; user-select: none; white-space: nowrap; }
-  .chk input { margin: 0; width: 16px; height: 16px; accent-color: var(--accent); }
+  .dstat { font-size: 12px; color: var(--add-fg); white-space: nowrap; }
   .rolehead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; padding: 14px 16px 10px; border-left: 3px solid var(--c); }
   .rolehead h4 { margin: 0; font-size: 18px; line-height: 1.3; font-weight: 600; }
   .per { font-size: 12px; color: var(--muted); white-space: nowrap; }
@@ -162,7 +139,7 @@ const expandable = roles.filter((r) => r.ranked.length > VISIBLE_LINES).length;
   .chips { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 0; padding: 0; list-style: none; }
   .chip { font: 12px/18px var(--sans); color: var(--topic-fg); background: var(--topic-bg); border: 0; border-radius: 2em; padding: 1px 10px; }
 
-  .hunk { font: 12px/20px var(--mono); background: var(--hunk-bg); color: var(--muted); padding: 4px 16px 4px 0; display: grid; grid-template-columns: 48px minmax(0, 1fr); overflow-wrap: anywhere; }
+  .hunk { margin: 0; font-size: 14px; line-height: 20px; background: var(--hunk-bg); color: var(--text); padding: 4px 16px 4px 0; display: grid; grid-template-columns: 48px minmax(0, 1fr); overflow-wrap: anywhere; }
   .hunk .g { text-align: center; color: var(--accent); }
   .lines { list-style: none; margin: 0; padding: 0; }
   .ln { display: grid; grid-template-columns: 48px 20px minmax(0, 1fr); background: var(--add-bg); font-size: 14px; line-height: 1.6; }
@@ -183,7 +160,7 @@ const expandable = roles.filter((r) => r.ranked.length > VISIBLE_LINES).length;
   .tools { margin: 0; padding: 8px 16px; border-top: 1px solid var(--border-muted); font: 12px/1.6 var(--mono); color: var(--muted); }
 
   @media (max-width: 899px) {
-    .toolbar button, .chk { min-height: 44px; }
+    .toolbar button { min-height: 44px; }
     .expand { min-height: 44px; }
     .hunk, .expand { grid-template-columns: 40px minmax(0, 1fr); }
     .ln { grid-template-columns: 40px 18px minmax(0, 1fr); }
@@ -234,24 +211,8 @@ const expandable = roles.filter((r) => r.ranked.length > VISIBLE_LINES).length;
       }),
     );
 
-    // Viewed: collapses the card and feeds the progress ring.
-    const progText = root.querySelector<HTMLElement>('[data-viewed]')!;
-    const ring = root.querySelector<SVGCircleElement>('[data-ring]')!;
-    const syncViewed = () => {
-      const v = files.filter((f) => f.classList.contains('viewed')).length;
-      progText.textContent = `${v} / ${files.length} viewed`;
-      ring.style.strokeDasharray = `${(v / files.length) * 37.7} 37.7`;
-    };
-    files.forEach((f) => {
-      const cb = f.querySelector<HTMLInputElement>('.chk input')!;
-      cb.addEventListener('change', () => {
-        f.classList.toggle('viewed', cb.checked);
-        treeOf(f.id)?.classList.toggle('viewed', cb.checked);
-        syncViewed();
-      });
-    });
 
-    // Expand: per card, and all at once. "Expand all" reads "Collapse all" when every
+    // Show more: per card, and all at once. "Show all points" reads "Show fewer points" when every
     // expandable card is open, so the two stay in sync.
     const expandable = files.filter((f) => f.querySelector('[data-expand]'));
     const all = document.getElementById('xp-expand-all');
@@ -261,12 +222,12 @@ const expandable = roles.filter((r) => r.ranked.length > VISIBLE_LINES).length;
       if (!b) return;
       const n = Number(b.dataset.more);
       b.setAttribute('aria-expanded', String(open));
-      b.querySelector('.lbl')!.textContent = open ? `Collapse ${n} line${n > 1 ? 's' : ''}` : `Expand ${n} more line${n > 1 ? 's' : ''}`;
+      b.querySelector('.lbl')!.textContent = open ? 'Show fewer' : `Show ${n} more`;
     };
     const syncAll = () => {
       if (!all) return;
       const open = expandable.length > 0 && expandable.every((f) => f.classList.contains('expanded'));
-      all.textContent = open ? 'Collapse all' : 'Expand all';
+      all.textContent = open ? 'Show fewer points' : 'Show all points';
       all.setAttribute('aria-expanded', String(open));
     };
     expandable.forEach((f) =>
@@ -295,7 +256,6 @@ const expandable = roles.filter((r) => r.ranked.length > VISIBLE_LINES).length;
       }
       none.hidden = shown > 0;
     });
-    syncViewed();
     syncAll();
   }
 </script>

@@ -22,6 +22,11 @@
   --primary-bg: #1f883d;
   --primary-hover: #1c8139;
   --shadow: 0 1px 0 rgba(31,35,40,.04), 0 1px 3px rgba(31,35,40,.06);
+  /* Diff colours (Experience: Files changed). */
+  --add-bg: #dafbe1;
+  --add-gutter: #aceebb;
+  --add-fg: #1a7f37;
+  --hunk-bg: #ddf4ff;
   --header-h: 49px;
 
   /* Motion system. Durations: fast = feedback, normal = UI state, slow = emphasis,
@@ -77,6 +82,10 @@
     --primary-bg: #238636;
     --primary-hover: #29903b;
     --shadow: 0 0 0 1px rgba(1,4,9,.2), 0 2px 6px rgba(1,4,9,.35);
+    --add-bg: #2ea04326;
+    --add-gutter: #3fb9504d;
+    --add-fg: #3fb950;
+    --hunk-bg: #388bfd1a;
 
     --c-gray: #8b949e;
     --c-yellow: #d29922;

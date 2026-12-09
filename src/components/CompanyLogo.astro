@@ -1,0 +1,25 @@
+---
+// A small company tile (white, so every logo reads in both themes), by branch id from
+// src/data/companies.ts. Falls back to a monogram in the branch colour.
+import { branches, type Branch } from '../data/journey';
+import { companyLogos } from '../data/companies';
+
+interface Props { branch: string }
+const { branch } = Astro.props;
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/companies/*.{png,svg}', { eager: true });
+const entry = companyLogos[branch];
+const img = entry ? files[`../assets/companies/${entry.file}`]?.default : undefined;
+const b = (branches as Record<string, Branch>)[branch];
+const name = entry?.name ?? b?.label ?? branch;
+const initials = name.replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase();
+---
+{img
+  ? <span class="logo"><img src={img.src} alt={name} width="24" height="16" loading="lazy" decoding="async" /></span>
+  : <span class="logo mono-tile" role="img" aria-label={name}>{initials}</span>}
+
+<style>
+  .logo { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 20px; border-radius: 5px; background: #fff; border: 1px solid var(--border); overflow: hidden; }
+  .logo img { width: 24px; height: 16px; object-fit: contain; display: block; }
+  .logo.mono-tile { background: var(--c, var(--c-gray)); border-color: transparent; color: #fff; font: 700 9px/1 var(--sans); }
+</style>

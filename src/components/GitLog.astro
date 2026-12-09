@@ -3,6 +3,12 @@ import { author, branches, commits, type Branch } from '../data/journey';
 import { computeLayout } from '../lib/layout';
 import type { GraphData } from './graph';
 
+// `embedded`: hosted inside another page (the home page's Experience > Commits tab) rather than
+// as the body of /journey/. It has no h1 of its own to label it, and it leaves "?branch=" and the
+// "git log <branch>" links to the journey page (they would otherwise hijack links to /journey/).
+interface Props { embedded?: boolean }
+const { embedded = false } = Astro.props;
+
 const layout = computeLayout(branches, commits);
 const B = branches as Record<string, Branch>;
 const rows = layout.rows.toReversed(); // newest first, like git log
@@ -34,7 +40,7 @@ const graphData: GraphData = {
 ---
 {/* The career log is the body of its own page (src/pages/journey.astro), which holds the h1
     "journey-title" and the intro. */}
-<section id="journey" aria-labelledby="journey-title">
+<section id={embedded ? 'exp-journey' : 'journey'} aria-labelledby={embedded ? undefined : 'journey-title'} aria-label={embedded ? 'Career commit history' : undefined} data-embedded={embedded ? '' : undefined}>
   <div class="box log-box" data-reveal="card">
   <div class="box-head">
     <span class="mono head-title" aria-hidden="true">~/naman-kumar/journey</span>
@@ -262,6 +268,7 @@ const graphData: GraphData = {
   const root = document.getElementById('git-log');
   const data = document.getElementById('git-log-data');
   const toolbar = document.getElementById('log-toolbar');
+  const embedded = !!root?.closest('[data-embedded]');
   if (root && data && toolbar) {
     const graph = initGraph(root, JSON.parse(data.textContent || '{}'));
     const rows = [...root.querySelectorAll<HTMLLIElement>('li.row')];
@@ -366,12 +373,18 @@ const graphData: GraphData = {
       btn.scrollIntoView({ block: 'center', behavior: smooth && !reduce ? 'smooth' : 'auto' });
       return true;
     };
-    document.querySelectorAll<HTMLAnchorElement>('a[data-branch]').forEach((a) =>
-      a.addEventListener('click', (e) => {
-        if (reveal(a.dataset.branch!, true)) e.preventDefault();
-      }),
-    );
-    const wanted = new URLSearchParams(location.search).get('branch');
-    if (wanted) requestAnimationFrame(() => reveal(wanted, false));
+    if (!embedded) {
+      document.querySelectorAll<HTMLAnchorElement>('a[data-branch]').forEach((a) =>
+        a.addEventListener('click', (e) => {
+          if (reveal(a.dataset.branch!, true)) e.preventDefault();
+        }),
+      );
+      const wanted = new URLSearchParams(location.search).get('branch');
+      if (wanted) requestAnimationFrame(() => reveal(wanted, false));
+    }
+
+    // A host that starts this log in a hidden panel (display: none measures as zero) says when
+    // it is shown, and the graph re-measures and draws then.
+    document.addEventListener('gitlog:shown', () => graph.refresh());
   }
 </script>

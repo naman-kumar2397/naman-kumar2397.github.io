@@ -42,8 +42,11 @@ cursor glow; subtle photo parallax; CTA sheen
 
 **Metrics**: staggered card reveal, count-up on reveal (final value server-rendered, width reserved), accent bar draw
 
-**Experience timeline**: heading/table/card reveals; scroll-drawn rail; nodes scale in; active role gets a
-ring, accent edge and lift
+**Experience** (a pull request: Conversation, Commits, Files changed; `Experience.astro`, `ExperienceFiles.astro`): heading mask
+reveal; the Conversation card and each file card reveal as cards; tab underline and colour changes use `--dur-fast`/`--dur-normal`;
+progress ring eases its stroke; the file tree follows scroll (one shared `onScroll` listener). The Commits tab hosts the real git
+log (`GitLog.astro`, `embedded`), which draws in when the tab is first shown. Reduced motion: no reveals, no ring transition,
+instant scrolling. Without JavaScript the three panels stack and every line is visible.
 
 **Case studies**: cinematic card reveals; desktop hover depth (2° max tilt, cursor highlight, accent border);
 arrow nudges; title morphs from card to project page; diagrams reveal stage by stage with data pulses

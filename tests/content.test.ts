@@ -4,6 +4,9 @@ import { branches } from '../src/data/journey.ts';
 import { caseStudies } from '../src/data/caseStudies.ts';
 import { experience, profile } from '../src/data/profile.ts';
 
+import { existsSync } from 'node:fs';
+import { companyLogos } from '../src/data/companies.ts';
+
 const ids = new Set(Object.keys(branches));
 
 test('experience and case studies reference real branches', () => {
@@ -78,4 +81,13 @@ test('AI-readable Markdown covers every page and carries no phone number or priv
   for (const c of caseStudies.filter((x) => x.feature)) assert.ok(llmsTxt().includes(`/projects/${c.id}.md`), c.id);
   assert.doesNotMatch(full, /\+?\d[\d\s-]{8,}\d/);
   assert.doesNotMatch(full, /github\.com\/[^\s)]*alfred/i);
+});
+
+test('every role has a company logo file, keyed by a real branch', () => {
+  for (const id of Object.keys(companyLogos)) assert.ok(ids.has(id), id);
+  for (const r of experience) {
+    const logo = companyLogos[r.branch];
+    assert.ok(logo, `${r.branch}: no logo entry`);
+    assert.ok(existsSync(new URL(`../src/assets/companies/${logo.file}`, import.meta.url)), logo.file);
+  }
 });

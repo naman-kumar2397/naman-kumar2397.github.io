@@ -8,8 +8,10 @@ export interface RoleView extends Role {
   id: string;
   /** Branch ref, e.g. `work/latitude`. */
   ref: string;
-  /** File name in the tree, from the branch name, e.g. `latitude.md`. */
+  /** File name, from the branch name, e.g. `latitude.md`. */
   file: string;
+  /** Short company label in the role list, from the branch, e.g. `Latitude`. */
+  company: string;
   /** CSS colour from the same token the git log uses for this branch. */
   colour: string;
   current: boolean;
@@ -29,6 +31,7 @@ export function roleViews(): RoleView[] {
       id: `role-${r.branch}`,
       ref: name,
       file: `${name.split('/').pop()}.md`,
+      company: b?.label ?? r.employer,
       colour: `var(--c-${b?.colour ?? 'gray'})`,
       current: r.period.includes('Present'),
       ranked: [...r.points.filter((p) => p.top), ...r.points.filter((p) => !p.top)],

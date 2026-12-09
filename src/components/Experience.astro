@@ -1,9 +1,9 @@
 ---
-// Experience, told as a pull request: Conversation (summary and the career table), Commits (the
-// real journey git log) and Files changed (one file per role, the default tab). Without
+// Experience, styled after a pull request but labelled in plain words: Summary (the career
+// table), Timeline (the journey git log) and Roles (one card per role, the default tab). Without
 // JavaScript there are no tabs: the three panels stack in reading order and everything shows.
 // With it, the selected tab lives in the URL hash (#conversation, #commits, #files; a role
-// anchor such as #role-cvent opens Files changed at that role).
+// anchor such as #role-cvent opens Roles at that role).
 import ExperienceFiles from './ExperienceFiles.astro';
 import GitLog from './GitLog.astro';
 import { commits } from '../data/journey';
@@ -13,13 +13,13 @@ const roles = roleViews();
 const { achievements, startYear, start, head, stack } = experienceSummary(roles);
 const LEDE = 'From cloud automation to leading an SRE team. Consulting engagements show the employer, the consulting partner and the client separately.';
 const tabs = [
-  { id: 'conversation', label: 'Conversation', count: null },
-  { id: 'commits', label: 'Commits', count: commits.length },
-  { id: 'files', label: 'Files changed', count: roles.length },
+  { id: 'conversation', label: 'Summary', count: null },
+  { id: 'commits', label: 'Timeline', count: commits.length },
+  { id: 'files', label: 'Roles', count: roles.length },
 ] as const;
 ---
 <section id="experience" class="container section" aria-labelledby="exp-title">
-  {/* Before first paint: script is available, and the tab from the URL (default Files changed) is the one shown. */}
+  {/* Before first paint: script is available, and the tab from the URL (default Roles) is the one shown. */}
   <script is:inline>
     (function () {
       var d = document.documentElement, h = location.hash.slice(1);
@@ -32,8 +32,6 @@ const tabs = [
     <p class="kicker">gh pr diff career --name-only</p>
     <h2 id="exp-title"><span class="mw"><span class="mwi">Experience</span></span></h2>
     <div class="pr-meta">
-      <span class="state open"><span aria-hidden="true">●</span> Open</span>
-      <span><span class="ref">HEAD</span> <span aria-hidden="true">→</span><span class="sr-only">to</span> <span class="ref">{head.ref}</span></span>
       <span>{roles.length} roles · {achievements} achievements · 150+ AWS accounts · since {startYear}</span>
     </div>
     <p class="lede">{LEDE}</p>
@@ -48,13 +46,12 @@ const tabs = [
   </div>
 
   <div class="panel" role="tabpanel" id="xp-conversation" aria-labelledby="xp-tab-conversation" tabindex="0" data-panel="conversation">
-    <h3 class="ph">Conversation</h3>
+    <h3 class="ph">Summary</h3>
     <div class="convo">
       <div class="cmt" data-reveal="card">
         <div class="cmt-h">
           <span class="av" aria-hidden="true">NK</span>
-          <span><b>naman-kumar2397</b> commented on <span class="mono">work/*</span></span>
-          <span class="badge">Author</span>
+          <span><b>Naman Kumar</b>, career summary</span>
         </div>
         <div class="cmt-b">
           <p class="cmt-lede">{LEDE}</p>
@@ -78,7 +75,7 @@ const tabs = [
       </div>
       <aside class="sb" aria-label="Pull request details">
         <section>
-          <h4>Labels</h4>
+          <h4>Key tools</h4>
           <ul class="labels">{stack.map((t) => <li class="topic">{t}</li>)}</ul>
         </section>
         <section>
@@ -94,12 +91,12 @@ const tabs = [
   </div>
 
   <div class="panel" role="tabpanel" id="xp-files" aria-labelledby="xp-tab-files" tabindex="0" data-panel="files">
-    <h3 class="ph">Files changed</h3>
+    <h3 class="ph">Roles</h3>
     <ExperienceFiles roles={roles} />
   </div>
 
   <div class="panel" role="tabpanel" id="xp-commits" aria-labelledby="xp-tab-commits" tabindex="0" data-panel="commits">
-    <h3 class="ph">Commits</h3>
+    <h3 class="ph">Timeline</h3>
     <GitLog embedded />
   </div>
 </section>
@@ -146,7 +143,6 @@ const tabs = [
   .cmt-h { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; padding: 8px 16px; background: var(--panel); border-bottom: 1px solid var(--border); color: var(--muted); font-size: 14px; }
   .cmt-h b { color: var(--text); }
   .av { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--sel); color: var(--accent); border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; font: 700 11px/1 var(--sans); letter-spacing: .2px; }
-  .badge { font: 500 12px/18px var(--sans); border: 1px solid var(--border); border-radius: 2em; padding: 0 7px; margin-left: auto; }
   .cmt-b { padding: 16px 16px 20px; container-type: inline-size; }
   .cmt-b p { margin: 0 0 16px; }
   .ov-title { font: 600 12px/1.5 var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 20px 0 8px; }
@@ -215,7 +211,7 @@ const tabs = [
       });
     });
 
-    // Open Files changed with one role's card in view.
+    // Open Roles with one role's card in view.
     function goRole(id: string, smooth: boolean, hash: boolean) {
       const card = files.querySelector<HTMLElement>(`[data-file]#${CSS.escape(id)}`);
       if (!card) return false;

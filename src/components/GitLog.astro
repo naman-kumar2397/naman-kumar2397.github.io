@@ -2,6 +2,7 @@
 import { author, branches, commits, type Branch } from '../data/journey';
 import { computeLayout } from '../lib/layout';
 import type { GraphData } from './graph';
+import { commitTitle } from '../lib/commit-title';
 
 // `embedded`: hosted inside another page (the home page's Experience > Commits tab) rather than
 // as the body of /journey/. It has no h1 of its own to label it, and it leaves "?branch=" and the
@@ -96,7 +97,7 @@ const graphData: GraphData = {
           >
             <button class="row-head" type="button" id={`${id}-h`} aria-expanded="false" aria-controls={`${id}-b`}>
               <span class="msg">
-                <span class="t">{c.message}</span>
+                <span class="t">{commitTitle(c, B)}</span>
                 {r.isHead && <span class="ref head">HEAD -&gt; {onBranch.name}</span>}
                 {!r.isHead && c.kind === 'branch' && <span class="ref">{own.name}</span>}
               </span>
@@ -195,8 +196,9 @@ const graphData: GraphData = {
     background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer;
   }
   .row-head:focus-visible { outline-offset: -2px; border-radius: 0; }
-  .msg { display: flex; align-items: center; gap: 8px; min-width: 0; width: 100%; }
-  .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; min-width: 0; }
+  .msg { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-width: 0; width: 100%; }
+  /* Up to two lines, so phones show the whole entry rather than a clipped first few words. */
+  .t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-weight: 500; min-width: 0; }
   .meta { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .hash { font-family: var(--mono); }
 

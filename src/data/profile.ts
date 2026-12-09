@@ -27,7 +27,6 @@ export const profile = {
     { value: '10', label: 'engineers led, 24x7 follow-the-sun', context: '80+ AWS accounts at Latitude Financial Services.' },
     { value: '~880M', label: 'log events per week migrated', context: 'Splunk to Datadog at Cvent, unifying logs, metrics and traces on one platform.' },
     { value: '50k+', label: 'concurrent users at launch', context: 'In the first 10 minutes of a Netflix game launch at AKQA, on Kubernetes clusters I designed.' },
-    { value: '100k+', label: 'AI gateway requests', context: 'From 30+ developers in its first month, through the governed AI gateway I built on Amazon Bedrock.' },
   ],
 };
 

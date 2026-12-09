@@ -11,7 +11,9 @@ test('lanes are computed from data', () => {
   assert.equal(L.spans.infraguard.lane, 2);
   for (const b of ['cvent', 'akqa', 'cit', 'latitude']) assert.equal(L.spans[b].lane, 1, b);
   for (const b of ['netflix', 'ai', 'bedrock']) assert.equal(L.spans[b].lane, 2, b);
-  assert.equal(L.laneCount, 3);
+  // The Golden AMI project overlaps Alfred and the AI gateway, so it takes a fourth lane.
+  assert.equal(L.spans.golden.lane, 3);
+  assert.equal(L.laneCount, 4);
 });
 
 test('open branches and HEAD', () => {

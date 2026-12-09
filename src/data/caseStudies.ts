@@ -336,6 +336,165 @@ export const caseStudies: CaseStudy[] = [
     orb: { state: 'connecting', colour: 'orange' },
   },
   {
+    id: 'buildkite-golden-ami',
+    feature: {
+      role: 'Proposed, designed and led it end to end: architecture, code, rollout, change management and handover',
+      facts: [
+        { label: 'Where', value: 'Latitude Financial Services (client), as Lead SRE at Viable Solutions via Synechron' },
+        { label: 'Status', value: 'Complete: all 68 queues across 41 AWS accounts on the Golden AMI, December 2026' },
+        { label: 'Timeline', value: 'July to December 2026; production in two change windows in October' },
+        { label: 'Platform', value: 'EC2 Image Builder, AWS Service Catalog, CloudFormation and Terraform, on the Buildkite Elastic CI Stack' },
+      ],
+      diagram: {
+        caption: 'Pipeline from image to verified queue, simplified. Account names, repositories and identifiers are deliberately not shown.',
+        columns: [
+          {
+            title: 'Build the image',
+            nodes: [
+              { label: 'Vendor base AMI', detail: 'Elastic CI on Amazon Linux 2023' },
+              { label: 'EC2 Image Builder', detail: 'Adds CrowdStrike Falcon' },
+              { label: 'Share and publish', detail: 'To every account, ID in SSM' },
+            ],
+          },
+          {
+            title: 'Template',
+            nodes: [{ label: 'Service Catalog product', detail: 'CloudFormation, IMDSv2 required' }],
+          },
+          {
+            title: 'Fleet as code',
+            nodes: [
+              { label: 'YAML per account', detail: 'AMI pinned, reviewed as a diff' },
+              { label: 'Terraform module', detail: 'Every parameter explicit' },
+              { label: 'Gate per account', detail: 'Apply only what changed' },
+            ],
+          },
+          {
+            title: 'Prove it',
+            nodes: [
+              { label: 'AMI verify', detail: 'Live ASGs on the Golden AMI' },
+              { label: 'Canary build', detail: 'Real job on every queue' },
+            ],
+          },
+        ],
+      },
+      evolution: [
+        {
+          phase: 'Fix the image factory first',
+          when: 'July 2026',
+          points: [
+            'The AMI factory had failed 54 builds in a row and could not deploy since AWS retired Inspector Classic. I fixed both, added a Buildkite Golden AMI pipeline with CrowdStrike Falcon, and removed a deprecated scanner.',
+            'Adding the new image type overwrote the shared ECS image pipeline. Caught within two days and fixed with one Image Builder pipeline per image type.',
+            'CIS hardening broke the agents (noexec /tmp, a restrictive umask). The vendor confirmed it is not yet supported, so CIS came out of the CI image as a documented, time-boxed gap.',
+          ],
+        },
+        {
+          phase: 'New template and fleet as code',
+          when: 'July 2026',
+          points: [
+            'Moved the product template across 28 upstream Elastic CI releases and made IMDSv2 required at launch.',
+            'Built a new Terraform repository that imports every existing queue and manages it through Service Catalog. The first plan imported every queue with zero adds and zero destroys.',
+          ],
+        },
+        {
+          phase: 'Sandbox and non-production',
+          when: 'August to September 2026',
+          points: [
+            'Most of the 19 rollout blockers surfaced here, each root caused and fixed in the tool rather than by hand.',
+            'Discovery against the AWS APIs found 5 non-production accounts that were on no one’s list.',
+            'Shipped two minimal hotfix releases for a region bug, and added a canary build after every apply. Non-production finished with every queue green.',
+          ],
+        },
+        {
+          phase: 'Production',
+          when: 'October 2026',
+          points: [
+            'Two change windows, 20 accounts and 27 queues, including PCI-scoped accounts, in risk-ordered batches with a go/no-go between them.',
+            'Two first-apply failures, both rolled back or rejected before any change and fixed inside the window. The second window finished about two hours early.',
+          ],
+        },
+        {
+          phase: 'The IMDSv1 incident',
+          when: 'October 2026',
+          points: [
+            'The day after the last window, a platform pipeline failed to find AWS credentials. A shared internal Python library only spoke IMDSv1, which the new agents correctly refuse.',
+            'Classified every consumer of the library by risk and shipped the fix across six repositories the same day: library, pipelines and rebuilt base images. The same root cause turned up on ECS and was fixed there too.',
+          ],
+        },
+        {
+          phase: 'The last queue',
+          when: 'December 2026',
+          points: [
+            'The Terraform pipeline runs on a queue that also needed the upgrade, so it was done last, by a written manual procedure, once the IMDSv2 fixes had settled. That made 68 of 68.',
+          ],
+        },
+      ],
+      contributions: [
+        'Proposed the end state and the phased plan, and kept the status page and blocker registry as the project’s single source of truth.',
+        'Fixed and extended the AMI factory: Golden AMI pipeline, CrowdStrike upgrade, per-type pipelines and 24 new tests.',
+        'Upgraded the product template across 28 upstream releases, enforced IMDSv2 and shipped two hotfix releases.',
+        'Created the Terraform repository from scratch: module, account configs, dynamic pipeline, self-healing import, AMI verification and canary.',
+        'Root caused every rollout blocker, including latent bugs that had been hiding for years.',
+        'Ran change management and both production windows, and led the same-day IMDSv1 incident response.',
+        'Delivered the handover, so the team could extend the tool to data-platform accounts without me.',
+      ],
+      tradeoffs: [
+        'Deferred CIS rather than ship a hardened image that breaks CI. CrowdStrike gives runtime protection now, and CIS returns as a one-line change once the vendor supports it.',
+        'Every parameter explicit. Service Catalog silently resets any parameter left out of an update to its default, which cleared an IAM policy and locked every user out of a queue in sandbox. 39 handled parameters is verbose but safe.',
+        'A pinned AMI rather than the latest from SSM. Less automatic, but every image change is a reviewable diff with a one-line rollback.',
+        'Natural instance turnover rather than a forced refresh. Slower to converge, but it never kills a running build.',
+        'A canary rather than every team’s pipeline. Practical and auditable, but it misses team-specific paths, which is how the IMDSv1 dependency reached production.',
+        'Narrowed scope mid-flight to the payments accounts rather than block everything on one data account’s Docker issue. The rest came back later through the same tool.',
+      ],
+      confidentiality: 'Account names, repositories, identifiers and people are omitted. This page describes public AWS and Buildkite services and the design only.',
+    },
+    seoTitle: 'Golden AMI for a 68-queue CI fleet',
+    title: 'Re-platforming a 68-queue CI fleet',
+    context: 'Latitude Financial Services (client, via Viable Solutions and Synechron)',
+    status: 'Shipped',
+    headline: '68 Buildkite queues across 41 AWS accounts moved to one hardened Golden AMI, managed as code, with zero production impact',
+    overview:
+      'CI agents hold the keys to every production account, and ours were the least protected compute in the estate: seven AMI versions, some on end-of-life Amazon Linux 2, no endpoint security and IMDSv1 open. I built a hardened Golden AMI pipeline and a Terraform control plane for the whole fleet, then rolled it out account by account, each behind its own approval gate and proven by a canary build.',
+    problem:
+      'Sixty-eight Buildkite agent queues ran five to seven AMI versions, the oldest from 2023, with no CrowdStrike and IMDSv1 allowed, an open path from SSRF to deploy credentials. Each queue was a Service Catalog product changed by hand, with no source of truth or drift detection. An earlier Golden AMI attempt had been reverted, and the AMI factory itself was broken. All of this in regulated financial services, where dozens of teams deploy through these queues every day.',
+    decisions: [
+      'Layer our components on the vendor’s Elastic CI AMI rather than rebuild Docker, the agent and the scaler from scratch, with the AMI base version matched exactly to the template version. A mismatch crash-looped the agents.',
+      'Keep Service Catalog as the unit of management, with Terraform as its single writer, so existing self-service and launch constraints still apply.',
+      'One Terraform state per account, so a bad state or lock affects one account.',
+      'Declarative imports plus a check that re-imports whenever the product ID in state no longer matches the config.',
+      'Plan every account on every build, but upload apply steps only for accounts that changed, each behind its own gate. Production applies only from master.',
+      'Risk-ordered batches: a low-traffic pilot, then platform, business and PCI-scoped accounts, then the queue the pipeline runs on.',
+    ],
+    reliability: [
+      'CrowdStrike Falcon baked into the image, running on every agent from boot.',
+      'IMDSv2 required at launch with a hop limit of 2, closing the SSRF-to-credentials path.',
+      'Off end-of-life Amazon Linux 2, onto Amazon Linux 2023.',
+      'Drift shows up in terraform plan; any manual change to a queue becomes visible.',
+      'A green plan is not trusted alone: the pipeline asks the API for stack health and forces a re-import when a product is tainted.',
+      'Rollback tested as well as roll-forward: old stack Lambdas are patched before each update, so a CloudFormation rollback takes seconds instead of an hour.',
+      'Least privilege: post-apply checks were rewritten to need only Describe permissions rather than widening the deployer role.',
+    ],
+    outcomes: [
+      '68 of 68 queues across 41 AWS accounts on the Golden AMI.',
+      'AMI versions in the fleet: 7 down to 1.',
+      'Endpoint security on CI agents: 0% to 100%, with IMDSv2 enforced everywhere.',
+      'No customer or build impact across two production windows and 27 queues, including PCI-scoped accounts.',
+      'Jobs placed on an instance 43.5% faster on the new AMI (Datadog, two-week comparison).',
+      'terraform plan on master: no changes across all 40 managed accounts.',
+      'Canary builds caught two pre-existing defects that apply-and-verify alone would have shipped to production.',
+      'Another engineer used the tool independently to onboard data-platform accounts.',
+    ],
+    lessons: [
+      'Read a platform’s update semantics before automating it: “omitted means default” was the most dangerous behaviour in the project.',
+      'A green Terraform plan is not a healthy system.',
+      'Rollback paths need testing too.',
+      'Security controls surface old debt; budget for it.',
+      'Take inventory from the API, not the spreadsheet.',
+      'Make the verification the evidence.',
+    ],
+    stack: ['EC2 Image Builder', 'AWS Service Catalog', 'CloudFormation', 'Terraform', 'Buildkite Elastic CI Stack', 'Amazon Linux 2023', 'CrowdStrike Falcon', 'IMDSv2', 'AWS Lambda (Python)', 'Datadog'],
+    branch: 'golden',
+  },
+  {
     id: 'observability-migrations',
     feature: {
       role: 'Migrated at Cvent and at Latitude',

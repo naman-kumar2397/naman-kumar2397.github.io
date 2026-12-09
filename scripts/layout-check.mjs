@@ -61,6 +61,9 @@ function audit() {
   const visible = (el) => {
     const cs = getComputedStyle(el);
     if (cs.visibility === 'hidden' || cs.display === 'none' || el.closest('[hidden],[aria-hidden="true"],.sr-only')) return false;
+    // Content of a closed <details> is clipped by ::details-content, which clippedRect cannot see.
+    const d = el.closest('details:not([open])');
+    if (d && !el.closest('summary')?.parentElement?.isSameNode(d)) return false;
     const b = clippedRect(el);
     return b.right - b.left > 1 && b.bottom - b.top > 1;
   };

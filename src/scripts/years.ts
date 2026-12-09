@@ -1,4 +1,4 @@
-import { yearsSince } from '../lib/years.ts';
+import { yearsSince } from '../lib/years-since.ts';
 
 // Keep the build-time years of experience correct between deploys (same formula as the build).
 export function initYears() {

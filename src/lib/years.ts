@@ -1,4 +1,7 @@
 import { experience, profile } from '../data/profile.ts';
+import { yearsSince } from './years-since.ts';
+
+export { yearsSince };
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
@@ -14,13 +17,6 @@ function careerStart(): string {
 }
 
 export const START_MONTH = careerStart();
-
-/** Whole years since `start` ("YYYY-MM"), rounded to nearest: 6 months or more rounds up. */
-export function yearsSince(start: string, now = new Date()): number {
-  const [y, m] = start.split('-').map(Number);
-  const months = (now.getFullYear() - y) * 12 + (now.getMonth() + 1 - m);
-  return Math.floor((months + 6) / 12);
-}
 
 export const yearsOfExperience = (now = new Date()): number => yearsSince(START_MONTH, now);
 

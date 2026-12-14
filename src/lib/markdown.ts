@@ -142,15 +142,21 @@ ${profile.name}, ${profile.role} · ${dates} · ${readingMinutes(p.body)} min re
 export function llmsTxt(posts: WritingPost[] = []): string {
   return `# ${profile.name}
 
-> ${profile.role} in ${profile.location}, Australia, with ${yearsOfExperience()} years running AWS at scale: site reliability, observability, infrastructure as code, incident automation and AI-assisted operations. Currently Lead SRE at ${profile.current.employer}.
+> ${profile.role} in ${profile.location}, Australia, with ${yearsOfExperience()} years running AWS at scale: site reliability, observability, infrastructure as code, incident automation and AI-assisted operations. Currently ${profile.current.role} at ${profile.current.employer}, for client ${profile.current.client}.
 
 Every claim on this site is taken from his resume. Contact: ${profile.email} or ${profile.linkedin}.
+
+Key numbers:
+
+${list(profile.metrics.map((m) => `${m.value} ${m.label}: ${m.context}`))}
 
 ## Profile
 
 - [Overview](${abs('/index.md')}): summary, key numbers, career, case studies and capabilities
 - [Resume](${abs('/resume.md')}): full resume with every role, skill, award and certification
 - [Resume PDF](${abs('/resume.pdf')}): the same resume as a printable PDF
+- [Career journey](${abs('/journey.md')}): every role, project, award and certification as a dated log
+- [Across the DevOps loop](${abs('/lab/devops-loop.md')}): tools used at each DevOps stage and the work done with them
 
 ## Case studies
 
@@ -164,6 +170,7 @@ ${posts.map((p) => `- ${postLine(p)}`).join('\n')}
 
 - [Everything in one file](${abs('/llms-full.txt')}): ${posts.length ? 'the overview, resume, all case studies and all posts' : 'the overview, resume and all case studies'}
 - [LinkedIn](${profile.linkedin}): professional profile
+- [GitHub](${profile.github}): public repositories
 `;
 }
 

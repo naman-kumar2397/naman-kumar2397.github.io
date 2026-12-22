@@ -3,7 +3,7 @@
  * agentic search. Generated from the same data as the HTML, so they cannot drift out of date.
  */
 import { caseStudies, type CaseStudy } from '../data/caseStudies.ts';
-import { accolades, capabilities, certification, education, experience, profile, projects, resumeSkills, type Role } from '../data/profile.ts';
+import { accolades, capabilities, certification, education, experience, profile, projects, resumeSkills, talks, type Role } from '../data/profile.ts';
 import { isoDay, longDay, postPath, readingMinutes, type WritingPost } from './posts.ts';
 import { profileSummary, yearsOfExperience } from './years.ts';
 import { branches, commits, type Branch } from '../data/journey.ts';
@@ -58,6 +58,7 @@ ${section('Experience', roles)}
 ${section('Skills', list(resumeSkills.map((s) => `**${s.group}**: ${s.items.join(', ')}`)))}
 ${section('Projects', list(projects.map((p) => `**${p.name}**: ${p.text}${p.links ? ` (${p.links.map((l) => `[${l.label}](${l.href})`).join(', ')})` : ''}`)))}
 ${section('Awards', list(accolades))}
+${section('Talks', list(talks.map((t) => `[${t.title}](${t.href}), ${t.venue}, ${t.date}`)))}
 ${section('Education', education)}
 ${section('Certifications', certification)}`);
 }

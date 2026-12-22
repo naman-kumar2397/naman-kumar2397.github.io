@@ -2,7 +2,7 @@
 /* Print-first resume. `npm run resume:pdf` renders this page to public/resume.pdf. */
 import { GOATCOUNTER, pixel } from '../lib/analytics';
 import { profileSummary, yearsOfExperience } from '../lib/years';
-import { accolades, certification, education, experience, profile, projects, resumeSkills as skills } from '../data/profile';
+import { accolades, certification, education, experience, profile, projects, resumeSkills as skills, talks } from '../data/profile';
 
 const resumeDescription = `Resume of ${profile.name}, Lead SRE in Melbourne: ${yearsOfExperience()} years of SRE on AWS, observability, infrastructure as code and incident automation.`;
 
@@ -94,6 +94,11 @@ const orgLine = (r: (typeof experience)[number]) => {
       <section>
         <h2>Accolades (Cvent)</h2>
         <ul>{accolades.map((a) => <li>{a}</li>)}</ul>
+      </section>
+
+      <section>
+        <h2>Talks</h2>
+        <ul>{talks.map((t) => <li><a href={t.href}>{t.title}</a>, {t.venue}, {t.date}</li>)}</ul>
       </section>
 
       <section class="two">

@@ -218,3 +218,12 @@ export const accolades = [
 
 export const education = 'Bachelor of Technology, Manipal University Jaipur (2015 – 2019)';
 export const certification = 'AWS Certified Solutions Architect – Associate (R2XYHRM1JE1E1TKJ), earned 2019';
+
+export const talks = [
+  {
+    title: 'DevOps, Site Reliability and Cloud Computing',
+    venue: 'Manipal University Jaipur, alumni talk (Department of IT)',
+    date: '14 June 2021',
+    href: 'https://mujalumni.in/f/Alumni-Talk-organized-by-department-of-IT-9590',
+  },
+];

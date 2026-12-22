@@ -141,6 +141,7 @@ export const experience: Role[] = [
       { label: 'Observability revamp', text: 'Reviewed and upgraded monitoring, logging and alerting across all client infrastructures.', top: true },
       { label: 'Incident automation', text: 'Built an incident management workflow in Python and AWS Lambda integrating OpsGenie, Slack, Teams and Jira, reducing manual overhead and response times.', top: true },
       { label: 'Change management', text: 'Defined Change Request standards and automated approvals to reduce deployment risk.', top: true },
+      { label: 'Recognition', text: 'The Netflix game was shortlisted at the D&AD Awards 2025 (Gaming & Virtual Worlds); credited as Engineering Lead.' },
     ],
   },
   {

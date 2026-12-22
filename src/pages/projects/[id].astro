@@ -85,7 +85,7 @@ const jsonLd = [
 
     <dl class="facts" style="--d:4">
       <div><dt>My role</dt><dd>{f.role}</dd></div>
-      {f.facts.map((x) => <div><dt>{x.label}</dt><dd>{x.value}</dd></div>)}
+      {f.facts.map((x) => <div><dt>{x.label}</dt><dd>{x.href ? <a href={x.href} rel="noopener">{x.value} <span aria-hidden="true">↗</span></a> : x.value}</dd></div>)}
     </dl>
 
     {f.visual?.kind === 'log-stream' && <LogStream visual={f.visual} />}

@@ -36,6 +36,7 @@ const branchName = (id: string) => (branches as Record<string, Branch>)[id]?.nam
             {c.orb && <canvas class="orb" data-orb={c.orb.state} style={`color:var(--c-${c.orb.colour})`}></canvas>}
             <span class={`state ${c.status === 'Shipped' ? 'merged' : 'open'}`}>{c.status}</span>
             <span class="ctx">{c.context}</span>
+            {c.recognition && <span class="topic">{c.recognition}</span>}
           </div>
           <h3 id={`cs-${c.id}`} style={c.feature ? `view-transition-name:cs-title-${c.id}` : undefined}>{c.title}</h3>
           <p class="headline">{c.headline}</p>

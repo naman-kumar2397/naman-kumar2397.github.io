@@ -71,7 +71,7 @@ export function caseStudyMd(c: CaseStudy): string {
     `**${c.headline}**`,
     c.overview,
     f?.publicLink ? `Public write-up: [${f.publicLink.label}](${f.publicLink.href})` : '',
-    section('Key facts', f && list(f.facts.map((x) => `**${x.label}**: ${x.value}`))),
+    section('Key facts', f && list(f.facts.map((x) => `**${x.label}**: ${x.href ? `[${x.value}](${x.href})` : x.value}`))),
     section('Problem', c.problem),
     section('Architecture', f
       ? `${f.diagram.caption}\n\n${f.diagram.columns.map((col, i) => `${i + 1}. **${col.title}**: ${col.nodes.map((n) => (n.detail ? `${n.label} (${n.detail})` : n.label)).join('; ')}`).join('\n')}`

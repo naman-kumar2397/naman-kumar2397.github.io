@@ -47,7 +47,7 @@ export interface GatewayVisual {
 export interface Feature {
   /** My role, as the resume states it. */
   role: string;
-  facts: { label: string; value: string }[];
+  facts: { label: string; value: string; href?: string }[];
   diagram: { caption: string; columns: DiagramColumn[] };
   contributions: string[];
   /** Trade-offs need first-hand detail; leave empty (not rendered) until supplied. */
@@ -72,6 +72,8 @@ export interface CaseStudy {
   seoTitle?: string;
   context: string;
   status: 'Shipped' | 'In progress';
+  /** Short recognition tag for the home page card. State the exact level (e.g. Shortlist). */
+  recognition?: string;
   /** One-line headline outcome for the card. */
   headline: string;
   overview: string;
@@ -575,7 +577,7 @@ export const caseStudies: CaseStudy[] = [
         { label: 'Game', value: 'Up to six players impersonate each other with AI face and voice swapping' },
         { label: 'Launch', value: '50k+ concurrent users in the first 10 minutes' },
         { label: 'Platform', value: 'Kubernetes with GPU workloads, monitored in Grafana (NVIDIA DCGM)' },
-        { label: 'Recognition', value: 'D&AD Awards 2025, Gaming & Virtual Worlds; credited as Engineering Lead' },
+        { label: 'Recognition', value: 'D&AD Awards 2025 Shortlist, Gaming & Virtual Worlds; credited as Engineering Lead', href: 'https://www.dandad.org/work/d-ad-awards-archive/its-whats-inside' },
       ],
       media: {
         file: 'netflix-its-whats-inside.png',
@@ -604,6 +606,7 @@ export const caseStudies: CaseStudy[] = [
     title: "It's What's Inside: The Game",
     context: 'AKQA · for Netflix',
     status: 'Shipped',
+    recognition: 'D&AD 2025 Shortlist',
     headline: '50k+ concurrent users in the first 10 minutes',
     overview:
       "A Netflix game where up to six players impersonate each other using AI face and voice swapping. I led SRE for its launch, including the Kubernetes platform it ran on.",
@@ -630,7 +633,7 @@ export const caseStudies: CaseStudy[] = [
     reliability: ['GPU metrics (NVIDIA DCGM) monitored in Grafana.'],
     outcomes: [
       'Clusters scaled to 50k+ concurrent users in the first 10 minutes of launch.',
-      'Recognised at the D&AD Awards 2025 in Gaming & Virtual Worlds, with Naman Kumar credited as Engineering Lead (https://www.dandad.org/work/d-ad-awards-archive/its-whats-inside).',
+      'Shortlisted at the D&AD Awards 2025 in Gaming & Virtual Worlds, with Naman Kumar credited as Engineering Lead.',
     ],
     // TODO: decisions/trade-offs and lessons learned not on the resume.
     stack: ['Kubernetes', 'GPU', 'Grafana', 'NVIDIA DCGM'],

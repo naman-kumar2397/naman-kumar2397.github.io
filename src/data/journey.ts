@@ -148,6 +148,7 @@ export const branches = {
       'SRE lead for a Netflix game where up to six players impersonate each other with AI face and voice swapping',
       'Kubernetes clusters that scaled to 50k+ concurrent users in the first 10 minutes of launch',
       'Grafana monitoring of NVIDIA DCGM GPU metrics',
+      'D&AD Awards 2025 Shortlist (Gaming & Virtual Worlds), credited as Engineering Lead',
     ],
     stack: ['kubernetes', 'gpu', 'grafana', 'nvidia-dcgm'],
   },
@@ -356,6 +357,12 @@ export const commits: (Commit & { branch: BranchId; source?: BranchId })[] = [
     body: 'Defined Change Request standards and automated approvals to reduce deployment risk.',
   },
   { branch: 'main', kind: 'merge', source: 'akqa', message: "Merge branch 'work/akqa'", date: 'Apr 2025' },
+  // On main because the Netflix and AKQA branches had already merged.
+  {
+    branch: 'main', kind: 'commit', date: '2025',
+    message: 'award: D&AD Awards 2025 Shortlist for the Netflix game', tag: 'award',
+    body: "It's What's Inside: The Game was shortlisted in Gaming & Virtual Worlds at the D&AD Awards 2025. Credited as Engineering Lead.",
+  },
 
   { branch: 'cit', kind: 'branch', message: 'Joined CI&T as DevOps Lead Consultant', date: 'May 2025' },
   {

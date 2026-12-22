@@ -575,6 +575,7 @@ export const caseStudies: CaseStudy[] = [
         { label: 'Game', value: 'Up to six players impersonate each other with AI face and voice swapping' },
         { label: 'Launch', value: '50k+ concurrent users in the first 10 minutes' },
         { label: 'Platform', value: 'Kubernetes with GPU workloads, monitored in Grafana (NVIDIA DCGM)' },
+        { label: 'Recognition', value: 'D&AD Awards 2025, Gaming & Virtual Worlds; credited as Engineering Lead' },
       ],
       media: {
         file: 'netflix-its-whats-inside.png',
@@ -627,7 +628,10 @@ export const caseStudies: CaseStudy[] = [
       'GPU health tracked through NVIDIA DCGM metrics in Grafana.',
     ],
     reliability: ['GPU metrics (NVIDIA DCGM) monitored in Grafana.'],
-    outcomes: ['Clusters scaled to 50k+ concurrent users in the first 10 minutes of launch.'],
+    outcomes: [
+      'Clusters scaled to 50k+ concurrent users in the first 10 minutes of launch.',
+      'Recognised at the D&AD Awards 2025 in Gaming & Virtual Worlds, with Naman Kumar credited as Engineering Lead (https://www.dandad.org/work/d-ad-awards-archive/its-whats-inside).',
+    ],
     // TODO: decisions/trade-offs and lessons learned not on the resume.
     stack: ['Kubernetes', 'GPU', 'Grafana', 'NVIDIA DCGM'],
     branch: 'netflix',
